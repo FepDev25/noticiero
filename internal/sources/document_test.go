@@ -162,3 +162,22 @@ func TestPublisherHeaderDateBeforeHeadline(t *testing.T) {
 		t.Fatalf("%+v %v", a, e)
 	}
 }
+
+func TestFFReleaseDateInHeadlineIsNotPublication(t *testing.T) {
+	raw, e := os.ReadFile("../../testdata/games/final-fantasy-header.html")
+	if e != nil {
+		t.Fatal(e)
+	}
+	a, e := ReadDocument(raw, "https://eu.finalfantasy.com/en-gb/news/2001020/")
+	if e != nil || a.PublishedAt == nil || a.PublishedAt.Format("2006-01-02") != "2026-09-03" || a.DatePrecision != "day" {
+		t.Fatalf("wrong publication: %+v %v", a, e)
+	}
+}
+func TestUpdatedOnlyDocumentKeepsDayPrecision(t *testing.T) {
+	for _, raw := range []string{`<meta property="article:modified_time" content="2026-10-10"><h1>Game update</h1>`, `<script type="application/ld+json">{"headline":"Game update","dateModified":"2026-10-10"}</script>`} {
+		a, e := ReadDocument([]byte(raw), "https://example.com/news/game")
+		if e != nil || a.PublishedAt != nil || a.ModifiedAt == nil || a.DatePrecision != "day" {
+			t.Fatalf("day lost: %+v %v", a, e)
+		}
+	}
+}

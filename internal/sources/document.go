@@ -79,8 +79,20 @@ var calendarPattern = regexp.MustCompile(`(?i)\b(?:\d{4}[.-]\d{2}[.-]\d{2}|\d{1,
 
 func contextDate(n *html.Node) (*time.Time, string) {
 	for parent, level := n, 0; parent != nil && level < 4; parent, level = parent.Parent, level+1 {
-		var exact *time.Time
+		// Prefer explicit publisher date nodes to event/release dates in text.
+		var tagged *time.Time
 		precision := ""
+		walkNodes(parent, func(x *html.Node) {
+			for _, class := range strings.Fields(attribute(x, "class")) {
+				if class == "date" && tagged == nil {
+					tagged, precision = calendarDate(nodeText(x))
+				}
+			}
+		})
+		if tagged != nil {
+			return tagged, precision
+		}
+		var exact *time.Time
 		walkNodes(parent, func(x *html.Node) {
 			if exact == nil && x.Data == "time" {
 				exact, precision = calendarDate(attribute(x, "datetime"))
@@ -88,6 +100,9 @@ func contextDate(n *html.Node) (*time.Time, string) {
 		})
 		if exact != nil {
 			return exact, precision
+		}
+		if parent.Data == "h1" || parent.Data == "a" {
+			continue
 		}
 		s := nodeText(parent)
 		if len(s) > 1000 {
@@ -138,7 +153,11 @@ func ReadDocument(raw []byte, baseURL string) (domain.Article, error) {
 					out.PublishedAt, out.DatePrecision = calendarDate(value)
 				}
 			case "article:modified_time", "datemodified", "dc.date.modified":
-				out.ModifiedAt, _ = calendarDate(value)
+				var p string
+				out.ModifiedAt, p = calendarDate(value)
+				if out.PublishedAt == nil {
+					out.DatePrecision = p
+				}
 			case "article:tag", "article:section":
 				if value != "" {
 					out.Topics = append(out.Topics, value)
@@ -178,7 +197,11 @@ func ReadDocument(raw []byte, baseURL string) (domain.Article, error) {
 					out.PublishedAt, out.DatePrecision = calendarDate(s)
 				}
 				if s, ok := x["dateModified"].(string); ok {
-					out.ModifiedAt, _ = calendarDate(s)
+					var p string
+					out.ModifiedAt, p = calendarDate(s)
+					if out.PublishedAt == nil {
+						out.DatePrecision = p
+					}
 				}
 				if s, ok := x["articleBody"].(string); ok {
 					out.BodyHTML = s
