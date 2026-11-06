@@ -1,123 +1,155 @@
 # Mi Noticiero
 
-Noticiero personal de escritorio para Arch Linux y GNOME, con Go, GTK4/WebKitGTK, SQLite y una interfaz TypeScript. Distribución de tres paneles: categorías, lista de noticias y lector.
+**Tus temas, tus fuentes y un periódico hecho para ti.**
 
-## Uso
+Mi Noticiero es una aplicación de escritorio para reunir las noticias que te interesan y leerlas con calma. Nació de una idea sencilla: abrir el noticiero al empezar el día y encontrar Ecuador, el mundo y los intereses personales en un solo lugar. Si vuelves por la tarde, la aplicación busca novedades automáticamente.
 
-El ejecutable compilado queda en `dist/mi-noticiero`:
+Puedes recorrer las noticias en una vista de categorías y lector, o preparar tu propia edición de un **periódico retro**: papel marfil, titulares clásicos, columnas y fotografías en tinta o color.
+
+![El periódico retro de Mi Noticiero funcionando en GNOME](docs/assets/periodico-retro.png)
+
+*Una edición real dentro de la aplicación, en GNOME. Las noticias e imágenes corresponden a sus publicaciones originales.*
+
+## Un noticiero a tu manera
+
+- **Todo en un lugar.** Actualidad de Ecuador, noticias mundiales, tecnología, deportes, anime, manga, juegos y MMOs.
+- **Categorías y subsecciones propias.** Deportes puede contener Chelsea FC, Denver Nuggets y Novak Djokovic; Juegos puede tener su subsección de MMOs. Puedes agregar, editar o quitar temas.
+- **Fuentes y filtros editables.** Combina RSS, APIs puntuales y conectores de sitios. Ajusta qué entra por palabras, etiquetas o secciones del portal.
+- **Actualización automática.** Muestra lo almacenado y busca novedades en segundo plano al abrir, al recuperar el foco después de dos minutos y cada diez minutos mientras permanece abierta.
+- **Lectura híbrida.** Lee dentro de la app cuando hay texto disponible o visita la publicación original en tu navegador.
+- **Traducción al español.** Traduce bajo demanda con Google Cloud Translation y vuelve al original cuando quieras.
+- **Lecturas para después.** Guarda artículos o conserva una edición completa en tu hemeroteca local.
+
+La interfaz comienza en modo claro y permite alternar al oscuro. La aplicación está pensada para **Arch Linux y GNOME**, con un lanzador de escritorio propio.
+
+## Tu edición de periódico
+
+Abre **Leer periódico**, elige temas y/o fuentes y prepara una edición de hasta 6, 12, 18 o 24 artículos. La composición distribuye automáticamente las noticias en páginas de seis, con una principal, lecturas secundarias y prioridad para Ecuador.
+
+El periódico se abre en un modal dentro de la app. Pulsa un titular para leer el artículo, cambia las fotografías entre tinta y color, ajusta el tamaño del texto o solicita una traducción. **Ampliar** aprovecha toda el área de la ventana.
+
+La edición permanece como la abriste: las noticias que lleguen después pertenecen a una edición nueva. **Conservar edición** guarda los textos y las imágenes locales para volver a leerlos desde **Ediciones → Tu hemeroteca**, incluso sin conexión.
+
+Las ediciones conservadas permanecen hasta que las elimines. También se guardan las tres más recientes sin conservar. Si quitas la conservación de una edición más antigua, saldrá de la hemeroteca.
+
+### ¿Todas las noticias pueden entrar al periódico?
+
+El periódico admite artículos con cuerpo completo disponible. Utiliza el contenido suministrado por RSS y extracción HTML específica para **El Comercio Ecuador, BBC Mundo y The Guardian**. También acepta cuerpos completos en texto plano, como los de Crunchyroll.
+
+Los directos, accesos restringidos y textos no verificables quedan fuera. Otros medios pueden aportar únicamente extractos o enlaces para la vista habitual. La disponibilidad depende de cada portal; el texto que falte no se inventa ni se completa con un LLM.
+
+Las imágenes compatibles del periódico proceden actualmente de los servidores de El Comercio, BBC y Guardian. Los artículos sin fotografía también tienen su lugar. **Visitar la publicación original** permite continuar en el navegador, donde puedes utilizar tus suscripciones al medio.
+
+## Qué puedes seguir
+
+| Tema | Selección inicial |
+| --- | --- |
+| Ecuador | Actualidad, política y noticias del país |
+| Mundo y conflictos | Acontecimientos internacionales y contexto político |
+| LLMs y agentes | Lanzamientos, aplicaciones y herramientas, con filtros para reducir ruido de versiones |
+| Deportes | Fútbol, NBA y tenis; Chelsea FC, Denver Nuggets y Novak Djokovic |
+| Anime y manga | Noticias y lanzamientos |
+| Juegos | Clash Royale, Guild Wars 2, LoL, Wild Rift, Elder Scrolls, EverQuest, Minecraft, AoE II, Final Fantasy, Cuphead y Dream League Soccer |
+| MMOs | Descubrimientos para PC y Android y proyectos en desarrollo, incluido Guild Wars 3 |
+
+En **Personalizar** puedes ajustar las fuentes y sus asociaciones a temas. **Seguimientos** permite editar los juegos y proyectos con sus reglas. Agregar un tema o un nombre no descubre medios nuevos automáticamente: puedes asociarle fuentes existentes o agregar un feed.
+
+## Empezar
+
+Necesitas Go 1.27, un compilador C, `pkg-config`, Node/npm, TypeScript (`tsc`) y Python 3. Las bibliotecas nativas son **GTK4, WebKitGTK 6.0 y SQLite**.
+
+Desde el repositorio:
 
 ```sh
+pkg-config --modversion gtk4 webkitgtk-6.0 sqlite3
+make desktop-build
 ./dist/mi-noticiero
 ```
 
-La interfaz inicia siempre en modo claro, aunque GNOME use modo oscuro. El botón **Modo oscuro** permite alternar durante la sesión y cambia entre luna y sol. Los iconos de controles, secciones y deportes proceden de **Tabler Icons 3.50.0**: 22 SVG locales, sin CDN ni peticiones de red. El lanzador utiliza su glifo de noticias; licencia y procedencia en `frontend/assets/tabler/` y avisos incluidos en los SVG incrustados.
-
-Muestra lo almacenado y consulta las fuentes automáticamente al abrir, al recuperar foco después de dos minutos y cada diez minutos mientras sigue abierta. No hay botón de actualización. Cerrar la ventana termina la aplicación y sus consultas.
-
-Juegos tiene MMOs como subsección; Deportes incluye Chelsea FC, Denver Nuggets y Novak Djokovic. Haz clic en el nombre para abrir sus noticias y en la flecha para desplegar sus subsecciones. Cada lista conserva sus fuentes y filtros propios; Portada reúne las coincidencias sin duplicarlas y respeta la prioridad de la sección principal.
-
-En **Personalizar → Categorías**, el campo Sección principal permite crear o mover una subsección. Hay un nivel de anidación. Al borrar una categoría principal sus subsecciones pasan al nivel superior y las guardadas permanecen. La ampliación inicial se instala una sola vez y respeta los cambios posteriores. [Verificación y cobertura deportiva](docs/validation/subsections-acceptance.md).
-
-Desde **Personalizar** puedes crear o quitar categorías, activar fuentes, asociarlas a temas y agregar la URL de un sitio o feed. Cada asignación permite incluir o excluir palabras, etiquetas originales del medio y secciones de la URL. Separa valores con comas: basta una inclusión de cualquiera de esos grupos; cualquier exclusión prevalece. Todo vacío incluye todas las noticias. Las etiquetas se comparan por nombre completo, sin distinguir mayúsculas ni acentos; las secciones son prefijos de rutas como `/actualidad/mundo/`. La búsqueda local usa títulos, extractos y nombres de medios.
-
-La selección inicial separa las secciones de El Comercio, reduce contenido corporativo ajeno a modelos/herramientas en IA y filtra juegos o cuestionarios ajenos a anime/manga. Los feeds de versiones de Codex y Claude Code quedan desactivados por defecto; puedes reactivarlos en Personalizar. Los valores nuevos se instalan una sola vez, conservando reglas personalizadas y categorías eliminadas. Los cambios de clasificación conservan las guardadas. Son filtros explícitos y editables; conviene afinarlos según el uso.
-
-La lectura interna muestra el texto suministrado por cada fuente, saneado y sin recursos activos. Un extracto o enlace se identifica como tal. **Abrir original** usa el navegador predeterminado, donde puedes utilizar tu suscripción al medio. La aplicación no importa contraseñas ni sesiones del navegador.
-
-**Traducir al español** usa Google Cloud Translation Basic (NMT) únicamente cuando lo solicitas. **Ver original** vuelve al texto de la fuente; la traducción no modifica noticias ni copias guardadas. Se traduce el contenido disponible y se conserva una caché local para no repetir consumo al releer.
-
-Configura `GOOGLE_TRANSLATE_API_KEY=…` o `key=…` en un `.env` local (ignorado por Git; no compartas su valor). Al ejecutar `make install-user` se copia únicamente esa clave a `~/.config/mi-noticiero/translation.env`, con permisos0600, para el lanzador GNOME. También se admite la variable de entorno `GOOGLE_TRANSLATE_API_KEY`. Si no hay clave de entorno/archivo, puedes guardarla desde **Personalizar → APIs y traducción**. Allí se muestra el origen y el contador, nunca la clave. Si cambias el `.env` del proyecto, vuelve a instalar para actualizar la copia de GNOME.
-
-El límite local inicial es500.000 caracteres por mes UTC y cuenta reservas/intentos de forma conservadora; no representa el crédito gratuito restante ni el consumo de otros clientes del proyecto Google. Las noticias de más de100.000 caracteres no se traducen en esta entrega. Errores o límites dejan el original abierto. [Detalles de validación](docs/validation/2026-11-06-translation.md).
-
-**Guardar** conserva los datos y el texto que ya esté disponible. Las copias guardadas permanecen aunque cambie el original o quites una categoría; solo una copia sin cuerpo puede completarse cuando llegue el texto. Las imágenes remotas no forman parte de la lectura sin conexión. La caché normal dura treinta días; las guardadas no caducan.
-
-### Periódico retro
-
-**Leer periódico**, en la cabecera, abre el periódico dentro de la aplicación. Elige temas y/o fuentes: sus noticias se suman sin duplicar artículos. Puedes preparar hasta 6, 12, 18 o 24 artículos; la composición crea páginas de seis y mantiene la prioridad de Ecuador. Los artículos sin foto también tienen su lugar. La preparación ocurre en segundo plano y puede cancelarse.
-
-La edición usa cuerpos RSS suministrados por las fuentes y extracción HTML específica para El Comercio Ecuador, BBC Mundo y The Guardian. Los directos, accesos restringidos, textos demasiado breves y cuerpos no verificables quedan fuera. No todos los medios permiten recuperar artículos completos. La cobertura depende del formato que entregue cada portal; no se completa un extracto con texto inventado.
-
-Pulsa un titular para leer dentro del mismo modal. Puedes cambiar fotos entre tinta y color, ampliar el texto, traducir bajo demanda y guardar el artículo en **Guardadas**. **Visitar la publicación original** abre el navegador predeterminado. **Ampliar** ocupa toda el área disponible de la ventana de la app.
-
-**Conservar edición** guarda su selección, orden, textos e imágenes locales, independientes del caché de noticias. En **Ediciones → Tu hemeroteca** puedes reabrirla sin descargarla de nuevo o eliminarla. Las conservadas permanecen; también se retienen las tres ediciones recientes sin conservar. Si quitas la conservación de una edición más antigua, saldrá de la hemeroteca y volverás al selector. Una actualización del portal no cambia una edición existente ni el texto que se envía a traducir desde ella. El guardado individual conserva el texto; las fotos pertenecen a la edición.
-
-Las primeras fotos compatibles proceden de los servidores de imágenes de El Comercio, BBC y Guardian. Se guardan en SQLite y se entregan a WebKit como imágenes locales; el frontend no contacta a los medios. La cabecera usa UnifrakturMaguntia, incrustada localmente con su licencia OFL en `frontend/assets/newspaper/`. [Validación y límites de esta entrega](docs/validation/2026-11-06-newspaper.md).
-
-## Lanzador de GNOME
-
-Para instalar el ejecutable y su ícono en tu usuario, desde tu terminal:
+Para instalar el ejecutable y el icono en tu usuario:
 
 ```sh
 make install-user
 ```
 
-Instala el binario en `~/.local/bin/mi-noticiero`, la entrada `local.mi_noticiero.desktop` en el directorio XDG de aplicaciones y el ícono en el tema hicolor del usuario. Después busca **Mi Noticiero** en el lanzador de GNOME.
+Después busca **Mi Noticiero** en el lanzador de GNOME. Para actualizarlo, cierra la app, ejecuta el mismo comando y vuelve a abrirla. Node y TypeScript se utilizan para compilar; no se necesitan para ejecutar la aplicación instalada.
 
 ```sh
 make uninstall-user
 ```
 
-Desinstala únicamente binario, lanzador e ícono; conserva noticias y configuración. Para probar el instalador sin afectar tus ubicaciones normales, usa `DESTDIR=/tmp/mi-noticiero-stage make install-user`.
+La desinstalación quita el ejecutable, el lanzador y el icono, y conserva tus noticias y configuración.
 
-## Compilación y comprobaciones
+## Traducción y APIs opcionales
 
-Herramientas de desarrollo: Go 1.27, compilador C, `pkg-config`, Node/npm, TypeScript (`tsc`) y Python 3 para el instalador. Bibliotecas nativas: GTK4, WebKitGTK 6.0 y SQLite. No se necesita Node para ejecutar el producto instalado.
+La lectura de noticias funciona sin configurar claves. Para traducir al español necesitas una clave de **Google Cloud Translation Basic (NMT)**. Usa [.env.example](.env.example) como referencia y configura tu `.env` local:
 
-```sh
-pkg-config --modversion gtk4 webkitgtk-6.0 sqlite3
-make desktop-build
-make check
-make test
+```dotenv
+GOOGLE_TRANSLATE_API_KEY=tu_clave
 ```
 
-Los módulos Go están fijados en `go.mod`/`go.sum`. La compilación de la interfaz usa el TypeScript instalado, sin bundler ni dependencias JavaScript de ejecución. La suite de interfaz utiliza el runner de Node y no necesita Vitest.
+También se admite `key=tu_clave`. Al instalar, se copia únicamente la clave de traducción a la configuración privada del usuario, con permisos `0600`, para que funcione desde el lanzador GNOME. Si cambias el `.env`, vuelve a instalar. Puedes usar la variable de entorno `GOOGLE_TRANSLATE_API_KEY` o, si no hay clave de entorno/archivo, configurarla desde **Personalizar → APIs y traducción**.
 
-Pruebas adicionales:
+La traducción se solicita al pulsar el botón, conserva el original y utiliza una caché local para evitar repetir consultas del mismo contenido. En el periódico traduce la revisión incluida en la edición. El límite local es de **500.000 caracteres por mes UTC**, incluyendo intentos reservados; no representa el saldo ni el uso total facturado del proyecto Google. Las noticias de más de 100.000 caracteres quedan fuera de la traducción en esta versión.
+
+La **API de The Guardian** es otra opción, independiente, para obtener texto estructurado. Se configura con su propia clave en la misma pestaña y viene desactivada. Los feeds funcionan sin ella. La aplicación no utiliza LLMs para redactar o resumir noticias.
+
+## Tus lecturas se quedan en tu equipo
+
+Mi Noticiero guarda sus datos en SQLite. No requiere una cuenta de la aplicación ni un servidor central.
+
+| Datos | Ubicación por defecto |
+| --- | --- |
+| Noticias, temas, guardadas y ediciones | `~/.local/share/mi-noticiero/news.db` |
+| Claves opcionales | `~/.config/mi-noticiero/credentials.json` |
+| Clave de traducción instalada | `~/.config/mi-noticiero/translation.env` |
+| Estado de la aplicación | `~/.local/state/mi-noticiero` |
+
+Se respetan `XDG_DATA_HOME`, `XDG_CONFIG_HOME` y `XDG_STATE_HOME`. Las claves se guardan en archivos privados y sus valores no se muestran en la interfaz.
+
+La caché habitual de noticias dura treinta días. Las guardadas conservan el texto disponible; las imágenes pertenecen a las ediciones del periódico. Las guardadas y las ediciones conservadas no caducan con el caché.
+
+La app contacta a los medios para buscar noticias y recursos. Solo envía texto a Google cuando solicitas una traducción. Al cerrar la ventana terminan las consultas de noticias. Si pasan días sin abrirla, algunos feeds pueden haber retirado publicaciones antiguas que ya no será posible recuperar.
+
+## Cómo está construido
+
+**Go** coordina la ingesta, las consultas automáticas, el almacenamiento, las imágenes y la traducción. Un host de **GTK4/WebKitGTK mediante CGO** presenta una interfaz de **TypeScript y CSS**, conectada al núcleo con un puente JSON. Los recursos de la interfaz están embebidos en el ejecutable; no hay servidor web de producción.
+
+El contenido de los portales se sanea antes de mostrarse. Las fotografías del periódico se descargan y validan en Go y se guardan localmente. La cabecera utiliza **UnifrakturMaguntia** y los iconos **Tabler Icons**, con sus licencias incluidas en [los recursos tipográficos](frontend/assets/newspaper/README.md) y [los iconos](frontend/assets/tabler/LICENSE).
+
+## Desarrollo y comprobaciones
 
 ```sh
+make check
+make test
+make desktop-build
+```
+
+Para probar sin utilizar el perfil habitual:
+
+```sh
+./dist/mi-noticiero --profile-dir /tmp/mi-noticiero-manual
 ./dist/mi-noticiero --self-check --profile-dir /tmp/mi-noticiero-check
+```
+
+El self-check comprueba almacenamiento y catálogo. Para auditar fuentes en vivo o ejecutar las pruebas de navegador:
+
+```sh
 make probe-sources
 make test-e2e
 ```
 
-La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ventana ni las fuentes en vivo. `probe-sources` consulta las fuentes activas y escribe `docs/validation/sources-with-games.json`; devuelve error si alguna falla. `test-e2e` necesita Playwright y un Chromium ejecutable; acepta las variables `PLAYWRIGHT_MODULE` y `CHROMIUM_EXECUTABLE`. Las pruebas de navegador usan datos de prueba y no sustituyen una prueba del host GTK/WebKit real.
+Las pruebas de navegador requieren Playwright y Chromium; admiten `PLAYWRIGHT_MODULE` y `CHROMIUM_EXECUTABLE`. Usan un puente de prueba y complementan la comprobación real en GNOME. `probe-sources` realiza peticiones a los portales y genera un informe en `docs/validation/`.
 
-## Fuentes y estado de esta entrega
+La aplicación está en evolución. Las capturas del usuario confirman su funcionamiento en GNOME y la vista de periódico; cada comprobación automatizada y sus límites se documentan por separado. Los portales pueden cambiar formatos, limitar peticiones o entregar solo extractos. El estado de fuentes muestra esos casos y programa los reintentos que correspondan.
 
-El catálogo contiene 42 fuentes, 38 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
+## Para explorar el proyecto
 
-`verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Guardian API y Bellingcat siguen sin validar en vivo. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
-
-La API de Guardian está desactivada inicialmente. Puedes consultar sus condiciones, obtener tu propia clave y guardarla desde **Personalizar → API opcional**. La app la almacena en configuración privada y no la devuelve a la interfaz. No contrata servicios ni genera resúmenes con LLM.
-
-Juegos reúne once seguimientos: Clash Royale, Guild Wars 2, LoL PC, Wild Rift, Elder Scrolls (incluye ESO), EverQuest I/II, Minecraft estable Java/Bedrock, AoE II DE, Final Fantasy (incluye XIV), Cuphead y Dream League Soccer. MMOs permite descubrir títulos y seguir proyectos, empezando por Guild Wars 3. Usa el selector de cada sección para filtrar antes de paginar. En **Personalizar → Seguimientos** puedes agregar, editar, desactivar o quitar perfiles y sus reglas por fuente. Agregar un nombre sin fuentes no busca medios nuevos automáticamente. Desactivar un perfil conserva sus guardadas y los otros juegos de fuentes compartidas. La selección de cada seguimiento se edita en esa pestaña; los filtros personalizados que pongas en Fuentes actúan como restricciones adicionales. Las asignaciones que ya existían antes de esta ampliación conservan su selección propia.
-
-Las 19 fuentes nuevas se describen en [validación de Juegos/MMOs](docs/validation/games-sources.md). DLS cubre parcialmente notas del desarrollador para Android; Studio MDHR no expone fechas y sus noticias se identifican por detección. Las actualizaciones sin publicación se muestran como actualizadas. Los días informados sin hora conservan esa precisión. No se añaden emuladores, ports ni parches comunitarios.
-
-Los conectores de sitios requieren una receta validada para el dominio; esta entrega activa ocho sobre respuestas públicas comprobadas. No se promete extraer contenido de cualquier URL.
-
-**Verificación en tu escritorio:** las capturas proporcionadas por el usuario confirman que la ventana abre en GNOME, las categorías muestran noticias reales y funciona la lectura interna y la presentación de extractos. La sesión automatizada sigue sin acceso gráfico; el transporte HTTP Go tiene restricciones de red. La cobertura completa, frescura de todas las fuentes y los recorridos restantes se detallan en [aceptación](docs/validation/acceptance.md).
-
-## Datos locales
-
-- Noticias, categorías y guardadas: `$XDG_DATA_HOME/mi-noticiero/news.db`; por defecto `~/.local/share/mi-noticiero/news.db`.
-- Claves opcionales: `$XDG_CONFIG_HOME/mi-noticiero/credentials.json`; por defecto `~/.config/mi-noticiero/credentials.json`, permisos 0600.
-- Directorio de estado: `$XDG_STATE_HOME/mi-noticiero`; por defecto `~/.local/state/mi-noticiero`.
-
-Un perfil de prueba separado evita utilizar tus datos normales:
-
-```sh
-./dist/mi-noticiero --profile-dir /tmp/mi-noticiero-manual
-```
-
-No hay servidor central, cuenta de la aplicación ni sincronización. Si la aplicación permanece cerrada durante días, un feed puede haber descartado publicaciones antiguas; abrirla recupera lo que las fuentes aún entreguen.
-
-## Decisiones y documentos
-
-- [Diseño aprobado](docs/superpowers/specs/2026-11-06-mi-noticiero-design.md).
-- [Plan y contratos](docs/superpowers/plans/2026-11-06-mi-noticiero-implementation.md).
-- [Cambio de host y dependencias](docs/decisions/desktop.md).
+- [Guía para agentes y futuras sesiones](AGENTS.md).
+- [Arquitectura del host de escritorio](docs/decisions/desktop.md).
 - [Investigación de fuentes](docs/research/2026-11-06-fuentes-noticias.md).
-
-El usuario inicializó Git después de la primera entrega. El código, las pruebas y la documentación se organizan en commits por responsabilidad; los ejecutables, cachés, credenciales y bases locales quedan fuera del repositorio.
+- [Piloto del periódico retro](docs/research/2026-11-06-periodico-retro-piloto.md).
+- [Diseño del periódico](docs/superpowers/specs/2026-11-06-newspaper-design.md).
+- [Validación de la integración](docs/validation/2026-11-06-newspaper.md).
+- [Compatibilidad con perfiles existentes](docs/validation/2026-11-06-newspaper-legacy-fix.md).
+- [Cobertura de juegos y MMOs](docs/validation/games-sources.md).
