@@ -22,12 +22,306 @@
     {"id":"openai","publisherId":"openai","name":"OpenAI · Anuncios oficiales","url":"https://openai.com/news/rss.xml","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["ia"]},
     {"id":"huggingface","publisherId":"huggingface","name":"Hugging Face","url":"https://huggingface.co/blog/feed.xml","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["ia"]},
     {"id":"google-ai","publisherId":"google","name":"Google AI · Anuncios oficiales","url":"https://blog.google/technology/ai/rss/","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["ia"]},
-    {"id":"claude-code","publisherId":"anthropic","name":"Claude Code · Versiones","url":"https://github.com/anthropics/claude-code/releases.atom","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["ia"]},
-    {"id":"codex","publisherId":"openai","name":"Codex · Versiones","url":"https://github.com/openai/codex/releases.atom","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["ia"]},
+    {"id":"claude-code","publisherId":"anthropic","name":"Claude Code · Versiones","url":"https://github.com/anthropics/claude-code/releases.atom","kind":"feed","language":"en","enabled":false,"verified":true,"categories":["ia"],"note":"Versiones técnicas opcionales. Desactivadas por defecto para reducir ruido; puedes reactivarlas aquí."},
+    {"id":"codex","publisherId":"openai","name":"Codex · Versiones","url":"https://github.com/openai/codex/releases.atom","kind":"feed","language":"en","enabled":false,"verified":true,"categories":["ia"],"note":"Versiones técnicas opcionales. Desactivadas por defecto para reducir ruido; puedes reactivarlas aquí."},
     {"id":"bbc-football","publisherId":"bbc","name":"BBC Sport · Fútbol","url":"https://feeds.bbci.co.uk/sport/football/rss.xml","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["deportes"]},
     {"id":"bbc-tennis","publisherId":"bbc","name":"BBC Sport · Tenis","url":"https://feeds.bbci.co.uk/sport/tennis/rss.xml","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["deportes"]},
     {"id":"guardian-nba","publisherId":"guardian","name":"The Guardian · NBA","url":"https://www.theguardian.com/sport/nba/rss","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["deportes"]},
     {"id":"crunchyroll","publisherId":"crunchyroll","name":"Crunchyroll News","url":"https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["anime-manga"],"note":"RSS y publicaciones recientes comprobados el 2026-11-06"},
     {"id":"ann","publisherId":"ann","name":"Anime News Network","url":"https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us","kind":"feed","language":"en","enabled":true,"verified":true,"categories":["anime-manga"],"note":"RSS activo comprobado el 2026-11-06; incluye otros temas de entretenimiento"}
-  ]
+  ],
+  "selection": {
+    "version": "2026-11-06-v1",
+    "disableSources": [
+      "codex",
+      "claude-code"
+    ],
+    "assignments": [
+      {
+        "sourceId": "comercio",
+        "categoryId": "ecuador",
+        "rule": {
+          "terms": [],
+          "topics": [
+            "Ecuador",
+            "Noticias Ecuador",
+            "Seguridad",
+            "Quito",
+            "Guayaquil",
+            "Política",
+            "Economía"
+          ],
+          "paths": [
+            "/actualidad/ecuador/",
+            "/actualidad/seguridad/",
+            "/actualidad/politica/",
+            "/actualidad/quito/",
+            "/actualidad/guayaquil/",
+            "/actualidad/economia/"
+          ],
+          "excludePaths": [
+            "/actualidad/mundo/",
+            "/deportes/",
+            "/tendencias/",
+            "/opinion/"
+          ]
+        }
+      },
+      {
+        "sourceId": "comercio",
+        "categoryId": "mundo",
+        "rule": {
+          "terms": [],
+          "topics": [
+            "Mundo"
+          ],
+          "paths": [
+            "/actualidad/mundo/"
+          ],
+          "excludePaths": [
+            "/opinion/"
+          ]
+        }
+      },
+      {
+        "sourceId": "comercio",
+        "categoryId": "deportes",
+        "rule": {
+          "terms": [],
+          "topics": [
+            "Fútbol",
+            "NBA",
+            "Tenis",
+            "Baloncesto",
+            "Básquet"
+          ],
+          "paths": [
+            "/deportes/futbol/",
+            "/deportes/tenis/",
+            "/deportes/baloncesto/",
+            "/deportes/basquet/"
+          ]
+        }
+      },
+      {
+        "sourceId": "planv",
+        "categoryId": "ecuador",
+        "rule": {
+          "terms": [
+            "ecuador",
+            "ecuatorian",
+            "quito",
+            "guayaquil",
+            "noboa",
+            "asamblea",
+            "cpccs",
+            "iess",
+            "fiscal general",
+            "bucaram",
+            "correa",
+            "rafael correa",
+            "esmeraldas",
+            "manabí",
+            "pichincha"
+          ],
+          "topics": [
+            "Ecuador"
+          ]
+        }
+      },
+      {
+        "sourceId": "planv",
+        "categoryId": "mundo",
+        "rule": {
+          "terms": [
+            "estados unidos",
+            "eeuu",
+            "donald trump",
+            "ucrania",
+            "rusia",
+            "gaza",
+            "israel",
+            "europa",
+            "francia",
+            "paraguay",
+            "santiago peña"
+          ],
+          "topics": [
+            "EEUU",
+            "Estados Unidos",
+            "Francia",
+            "Ucrania",
+            "Rusia",
+            "Gaza",
+            "Israel",
+            "Internacional"
+          ]
+        }
+      },
+      {
+        "sourceId": "openai",
+        "categoryId": "ia",
+        "rule": {
+          "terms": [
+            "introducing",
+            "launching",
+            "now available",
+            "new model",
+            "new models",
+            "new feature",
+            "agent",
+            "autonomous"
+          ],
+          "topics": [
+            "Product",
+            "Research",
+            "Engineering"
+          ],
+          "paths": [
+            "/index/introducing-",
+            "/index/new-",
+            "/index/codex-"
+          ],
+          "excludeTopics": [
+            "Company",
+            "Global Affairs",
+            "Startup",
+            "AI Adoption"
+          ],
+          "excludePaths": [
+            "/ads/",
+            "/customers/"
+          ]
+        }
+      },
+      {
+        "sourceId": "huggingface",
+        "categoryId": "ia",
+        "rule": {
+          "terms": [
+            "llm",
+            "language model",
+            "agent",
+            "transformers",
+            "inference",
+            "reasoning",
+            "gpt",
+            "qwen",
+            "llama",
+            "mistral",
+            "deepseek",
+            "gemma",
+            "granite",
+            "smollm",
+            "vllm",
+            "sglang",
+            "glm"
+          ]
+        }
+      },
+      {
+        "sourceId": "google-ai",
+        "categoryId": "ia",
+        "rule": {
+          "terms": [
+            "gemini",
+            "agent",
+            "model",
+            "introducing",
+            "launch",
+            "new feature"
+          ],
+          "topics": [
+            "Gemini models",
+            "Developer tools",
+            "Gemini App",
+            "Google Workspace"
+          ]
+        }
+      },
+      {
+        "sourceId": "ann",
+        "categoryId": "anime-manga",
+        "rule": {
+          "terms": [
+            "anime",
+            "manga",
+            "manhwa",
+            "manhua",
+            "webtoon",
+            "light novel"
+          ],
+          "topics": [
+            "Anime",
+            "Manga",
+            "Live-Action"
+          ],
+          "excludeTopics": [
+            "Games"
+          ]
+        }
+      },
+      {
+        "sourceId": "crunchyroll",
+        "categoryId": "anime-manga",
+        "rule": {
+          "terms": [
+            "anime",
+            "manga",
+            "manhwa",
+            "webtoon",
+            "light novel",
+            "season",
+            "premiere",
+            "trailer",
+            "adaptation"
+          ],
+          "excludeTopics": [
+            "Quizzes"
+          ],
+          "excludePaths": [
+            "/news/quizzes/"
+          ]
+        }
+      },
+      {
+        "sourceId": "aljazeera",
+        "categoryId": "mundo",
+        "rule": {
+          "terms": [],
+          "excludePaths": [
+            "/sports/"
+          ]
+        }
+      },
+      {
+        "sourceId": "guardian-world",
+        "categoryId": "mundo",
+        "rule": {
+          "terms": [],
+          "excludePaths": [
+            "/sport/",
+            "/lifeandstyle/",
+            "/fashion/",
+            "/food/",
+            "/travel/",
+            "/crosswords/"
+          ]
+        }
+      },
+      {
+        "sourceId": "universo-ecuador",
+        "categoryId": "ecuador",
+        "rule": {
+          "terms": [],
+          "excludeTerms": [
+            "números ganadores",
+            "resultados de la lotería",
+            "horóscopo",
+            "sorteo lotto"
+          ]
+        }
+      }
+    ]
+  }
 }

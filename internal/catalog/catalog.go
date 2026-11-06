@@ -18,9 +18,10 @@ type SiteRecipe struct {
 	Domains         []string `json:"domains"`
 }
 type Catalog struct {
-	Sources    []domain.Source   `json:"sources"`
-	Categories []domain.Category `json:"categories"`
-	Recipes    []SiteRecipe      `json:"recipes"`
+	Selection  store.SelectionDefaults `json:"selection"`
+	Sources    []domain.Source         `json:"sources"`
+	Categories []domain.Category       `json:"categories"`
+	Recipes    []SiteRecipe            `json:"recipes"`
 }
 
 func Parse(b []byte) (Catalog, error) {
@@ -35,7 +36,10 @@ func Parse(b []byte) (Catalog, error) {
 }
 func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 	if v, _ := db.Metadata(ctx, "catalog_seeded"); v == "1" {
-		return repairLegacyFeedURLs(ctx, db, c)
+		if err := repairLegacyFeedURLs(ctx, db, c); err != nil {
+			return err
+		}
+		return db.InstallSelectionDefaults(ctx, c.Selection)
 	}
 	for _, category := range c.Categories {
 		if e := db.PutCategory(ctx, category); e != nil {
@@ -52,7 +56,10 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 			}
 		}
 	}
-	return db.SetMetadata(ctx, "catalog_seeded", "1")
+	if err := db.SetMetadata(ctx, "catalog_seeded", "1"); err != nil {
+		return err
+	}
+	return db.InstallSelectionDefaults(ctx, c.Selection)
 }
 
 // Only replace the exact URLs shipped in 0.1. Keep user edits and assignments.
