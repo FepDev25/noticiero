@@ -1,0 +1,33 @@
+interface NewsCategory { id: string; name: string; rank: number }
+interface NewsSource { id: string; name: string; url: string; enabled: boolean; kind: string; verified: boolean; note?: string; credentialRef?: string }
+interface NewsStatus { sourceId: string; lastAttemptAt: string | null; lastSuccessAt: string | null; latestPublishedAt: string | null; nextAttemptAt: string | null; errorCode: string }
+interface NewsAssignment { sourceId: string; categoryId: string; rule: { terms: string[] | null } }
+interface NewsBootstrap { categories: NewsCategory[]; sources: NewsSource[]; statuses: NewsStatus[]; assignments: NewsAssignment[]; revision: number; guardianConfigured: boolean }
+interface NewsRow { id: string; title: string; url: string; excerpt: string; sourceName: string; categoryIds: string[]; categoryNames: string[]; contentKind: 'body'|'excerpt'|'link'; publishedAt: string|null; firstSeenAt: string; saved: boolean }
+interface NewsArticle { id: string; title: string; url: string; excerpt: string; bodyHtml: string; publishedAt: string|null; firstSeenAt: string; contentKind: string; language: string }
+interface NewsView { article: NewsArticle; sourceName: string; notice: string }
+interface NewsPage { items: NewsRow[]; nextCursor: string }
+interface FeedChoice { url: string; title: string; format: string }
+interface Window {
+  webkit?: { messageHandlers: { native: { postMessage(message: string): void } } };
+  __nativeReceive?: (response: {id: number; result: unknown; error?: string}) => void;
+  __nativeEvent?: (event: {revision: number; kind: string}) => void;
+}
+namespace NewsAPI {
+  let sequence = 0;
+  const pending = new Map<number, {resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout>}>();
+  export function call<T = unknown>(method: string, args: unknown = {}): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      if (!window.webkit?.messageHandlers.native) { reject(new Error('Abre Mi Noticiero desde su aplicación de escritorio. Esta página no está conectada al núcleo Go.')); return; }
+      const id = ++sequence;
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error('La operación está tardando demasiado. Puedes seguir navegando.')); }, 65000);
+      pending.set(id, {resolve: value => resolve(value as T), reject, timer});
+      window.webkit.messageHandlers.native.postMessage(JSON.stringify({id, method, args}));
+    });
+  }
+  if (typeof window !== 'undefined') window.__nativeReceive = response => {
+    const request = pending.get(response.id); if (!request) return;
+    clearTimeout(request.timer); pending.delete(response.id);
+    if (response.error) request.reject(new Error(response.error)); else request.resolve(response.result);
+  };
+}

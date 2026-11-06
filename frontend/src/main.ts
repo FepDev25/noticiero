@@ -1,0 +1,233 @@
+namespace NewsUI {
+  const selection = new NewsState.Selection<NewsView>();
+  const refreshIntent = new NewsState.RefreshIntent();
+  let bootstrap: NewsBootstrap = {categories: [], sources: [], statuses: [], assignments: [], revision: 0, guardianConfigured: false};
+  let rows: NewsRow[] = [], category = '', savedOnly = false, search = '', cursor = '';
+  let searchTimer: ReturnType<typeof setTimeout>, refreshTimer: ReturnType<typeof setTimeout>, toastTimer: ReturnType<typeof setTimeout>;
+  let sourceCategory = '', filterMode = 'all', saving = false, hasInitial = false;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+  const svg = (name: string) => `<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  const relative = (stamp: string | null): string => {
+    if (!stamp) return 'Fecha no disponible';
+    const date = new Date(stamp); if (!Number.isFinite(date.getTime())) return 'Fecha no disponible';
+    const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+    if (minutes >= 0 && minutes < 1) return 'Hace un momento';
+    if (minutes > 0 && minutes < 60) return `Hace ${minutes} min`;
+    if (minutes >= 60 && minutes < 1440) return `Hace ${Math.floor(minutes / 60)} h`;
+    return date.toLocaleDateString('es-EC', {day: 'numeric', month: 'short'});
+  };
+  const dateLabel = (row: {publishedAt: string | null; firstSeenAt: string}) => `${row.publishedAt ? '' : 'Detectada: '}${relative(row.publishedAt || row.firstSeenAt)}`;
+  const categoryName = (id: string) => bootstrap.categories.find(c => c.id === id)?.name || id;
+  const statusLabel = (code: string) => ({network: 'No se pudo conectar', invalid_feed: 'La URL no entregó un feed válido', http_403: 'El sitio no permitió el acceso', http_404: 'Canal no encontrado', http_429: 'Esperando el límite del proveedor', credential_required: 'Necesita tu clave API', unverified_connector: 'Conector sin validar', too_large: 'La respuesta superó el límite', site_structure_changed: 'Cambió la estructura del sitio'}[code] || 'La última consulta falló');
+  function toast(message: string): void { $('toast').textContent = message; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').textContent = '', 4500); }
+  function error(e: unknown): void { toast(e instanceof Error ? e.message : 'No se pudo completar la operación.'); }
+  function updateStatus(): void {
+    const enabled = bootstrap.sources.filter(s => s.enabled);
+    const active = bootstrap.statuses.filter(s => enabled.some(e => e.id === s.sourceId));
+    const failures = active.filter(s => s.errorCode).length;
+    const success = active.map(s => s.lastSuccessAt).filter((x): x is string => !!x).sort().at(-1);
+    let label = enabled.length ? 'Buscando novedades automáticamente' : 'Sin fuentes activas';
+    if (success) label = `Última consulta: ${relative(success)}`;
+    if (failures) label = `${success ? label + ' · ' : ''}${failures} ${failures === 1 ? 'fuente con error' : 'fuentes con error'}`;
+    $('sync-label').textContent = label;
+    $('sync-indicator').classList.toggle('has-error', failures > 0);
+    $('source-summary').textContent = `${enabled.length} fuentes activas · español e inglés`;
+  }
+  function renderNavigation(): void {
+    const focus = NewsState.captureFocus($('navigation'), document.activeElement);
+    $('navigation').innerHTML = `<button class="nav-item ${!category && !savedOnly ? 'active' : ''}" data-action="home" ${!category && !savedOnly ? 'aria-current="page"' : ''}>${svg('home')}<span>Portada</span></button><button class="nav-item ${savedOnly ? 'active' : ''}" data-action="saved" ${savedOnly ? 'aria-current="page"' : ''}>${svg('save')}<span>Guardadas</span></button><p class="nav-label">Tus temas</p>` + bootstrap.categories.map(c => `<button class="nav-item ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(c.rank < 2 ? 'globe' : 'topic')}<span>${esc(c.name)}</span></button>`).join('');
+    $('section-title').textContent = savedOnly ? 'Guardadas' : category ? categoryName(category) : 'Tu portada';
+    $('section-description').textContent = savedOnly ? 'Tus copias y enlaces para después' : category ? 'Noticias de las fuentes que elegiste' : 'Ecuador, el mundo y lo que te interesa';
+    updateStatus();
+    NewsState.restoreFocus($('navigation'), focus);
+  }
+  async function refresh(selectFirst = false): Promise<void> {
+    const generation = refreshIntent.begin(selectFirst);
+    const previousCount = selectFirst ? 0 : rows.length;
+    const pane = $('news-list');
+    const visibleAnchor = selectFirst ? undefined : [...pane.querySelectorAll<HTMLElement>('[data-row]')].find(n => n.offsetTop + n.offsetHeight > pane.scrollTop)?.dataset.row;
+    try {
+      const state = await NewsAPI.call<NewsBootstrap>('bootstrap');
+      if (!refreshIntent.isCurrent(generation)) return;
+      bootstrap = state;
+      if (category && !state.categories.some(c => c.id === category)) { category = ''; search = ''; $('search').setAttribute('value', ''); }
+      renderNavigation();
+      const query = {categoryId: category, savedOnly, search, limit: 100};
+      const page = await NewsAPI.call<NewsPage>('list', query);
+      if (!refreshIntent.isCurrent(generation)) return;
+      // Retain the loaded window, including its visible anchor, when new rows arrive.
+      while (page.nextCursor && (page.items.length < previousCount || (visibleAnchor && !page.items.some(r => r.id === visibleAnchor)))) {
+        const next = await NewsAPI.call<NewsPage>('list', {...query, cursor: page.nextCursor});
+        if (!refreshIntent.isCurrent(generation)) return;
+        page.items.push(...next.items); page.nextCursor = next.nextCursor;
+      }
+      rows = page.items; cursor = page.nextCursor; hasInitial = true; renderList();
+      if (refreshIntent.consumeSelection(generation)) {
+        if (rows.length) await openArticle(rows[0].id);
+        else { selection.invalidate(); renderEmptyReader(); }
+      }
+    } catch (e) { if (!refreshIntent.isCurrent(generation)) return; error(e); if (!hasInitial) $('news-items').innerHTML = `<div class="empty"><h3>No se pudo abrir el noticiero</h3><p>${esc(e instanceof Error ? e.message : e)}</p></div>`; }
+  }
+  function renderList(): void {
+    const pane = $('news-list'); const oldScroll = pane.scrollTop;
+    const focus = NewsState.captureFocus(pane, document.activeElement);
+    const previousNodes = [...pane.querySelectorAll<HTMLElement>('[data-row]')];
+    const anchor = previousNodes.find(n => n.offsetTop + n.offsetHeight > oldScroll);
+    const anchorID = anchor?.dataset.row, anchorTop = anchor?.offsetTop || 0;
+    let group = '';
+    $('news-items').innerHTML = rows.map(row => {
+      const nextGroup = savedOnly ? 'Guardadas' : category ? categoryName(category) : row.categoryNames?.[0] || categoryName(row.categoryIds?.[0] || '');
+      const heading = group !== nextGroup ? `<div class="list-group">${esc(nextGroup)}</div>` : ''; group = nextGroup;
+      return `${heading}<article class="news-row ${selection.id === row.id ? 'selected' : ''}" data-row="${esc(row.id)}"><button class="news-open" data-action="article" data-id="${esc(row.id)}" ${selection.id === row.id ? 'aria-current="true"' : ''}><span class="news-source">${esc(row.sourceName)}</span><h3>${esc(row.title)}</h3><span class="news-meta"><span>${esc(dateLabel(row))}</span><span>${row.contentKind === 'body' ? 'Texto disponible' : 'Extracto o enlace'}</span></span></button><button class="icon-button bookmark ${row.saved ? 'is-saved' : ''}" data-action="bookmark" data-id="${esc(row.id)}" aria-label="${row.saved ? 'Quitar de guardadas' : 'Guardar noticia'}: ${esc(row.title)}" aria-pressed="${row.saved}">${svg('save')}</button></article>`;
+    }).join('');
+    if (!rows.length) {
+      const assigned = bootstrap.assignments.filter(a => !category || a.categoryId === category);
+      const enabled = bootstrap.sources.filter(s => s.enabled && assigned.some(a => a.sourceId === s.id));
+      const title = savedOnly ? 'Tu próxima lectura empieza aquí' : search ? 'No hay coincidencias' : !enabled.length ? 'Esta sección necesita fuentes' : 'Todavía no hay noticias disponibles';
+      const text = savedOnly ? 'Guarda una noticia desde cualquier sección. El texto disponible se conservará junto a su enlace.' : search ? 'Prueba otras palabras en esta sección.' : !enabled.length ? 'Agrega o activa fuentes desde Personalizar.' : 'La búsqueda es automática. Revisa el estado de las fuentes si no aparecen publicaciones.';
+      $('news-items').innerHTML = `<div class="empty" tabindex="-1"><h3>${title}</h3><p>${text}</p>${!savedOnly && !search ? '<button class="secondary" data-action="settings">Ver fuentes</button>' : ''}</div>`;
+    }
+    $('more').hidden = !cursor;
+    const newAnchor = [...pane.querySelectorAll<HTMLElement>('[data-row]')].find(n => n.dataset.row === anchorID);
+    pane.scrollTop = newAnchor ? NewsState.scrollAfterInsert(oldScroll, anchorTop, newAnchor.offsetTop) : oldScroll;
+    if (focus && !NewsState.restoreFocus(pane, focus)) {
+      const oldIndex = previousNodes.findIndex(n => n.dataset.row === focus.item);
+      const next = rows[Math.max(0, Math.min(oldIndex, rows.length - 1))];
+      const control = [...pane.querySelectorAll<HTMLElement>('[data-action="article"]')].find(n => n.dataset.id === next?.id);
+      (control || pane.querySelector<HTMLElement>('.empty'))?.focus({preventScroll: true});
+    }
+  }
+  function renderEmptyReader(): void { $('reader-content').innerHTML = `<div class="reader-empty">${svg('news')}<h2>Un lugar para leer con calma</h2><p>Selecciona una noticia de la lista. Aquí aparecerá el texto disponible o el enlace al original.</p></div>`; $('reader-actions').innerHTML = ''; }
+  async function openArticle(id: string): Promise<void> {
+    refreshIntent.cancelSelection();
+    const token = selection.begin(id); renderList(); $('workspace').classList.add('reading');
+    $('reader-content').innerHTML = '<div class="empty" role="status">Abriendo noticia…</div>'; $('reader-actions').innerHTML = '';
+    try { const view = await NewsAPI.call<NewsView>('article', {id, fromSaved: savedOnly}); if (!selection.apply(token, view)) return; renderReader(view); $('reader').scrollTop = 0; }
+    catch (e) { if (selection.isCurrent(token)) { $('reader-content').innerHTML = `<div class="empty"><h3>No se pudo abrir la noticia</h3><p>${esc(e instanceof Error ? e.message : e)}</p></div>`; } }
+  }
+  function renderReader(view: NewsView): void {
+    const focus = NewsState.captureFocus($('reader'), document.activeElement);
+    const a = view.article, row = rows.find(r => r.id === a.id); const isSaved = savedOnly || !!row?.saved;
+    $('reader-actions').innerHTML = `<button class="secondary ${isSaved ? 'pressed' : ''}" data-action="bookmark" data-id="${esc(a.id)}" aria-pressed="${isSaved}">${svg(isSaved ? 'check' : 'save')}${isSaved ? 'Guardada' : 'Guardar'}</button><button class="secondary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir original</button>`;
+    $('reader-content').innerHTML = `<article class="reader-article"><div class="article-category">${esc(savedOnly ? 'Guardada' : category ? categoryName(category) : row?.categoryNames?.[0] || 'Noticias')}</div><h1>${esc(a.title)}</h1><div class="article-byline">${esc(view.sourceName)}<br><time title="${esc(a.publishedAt || a.firstSeenAt)}">${esc(dateLabel(a))}</time>${a.language ? ` · ${esc(a.language)}` : ''}</div>${a.bodyHtml ? `<div class="article-body">${a.bodyHtml}</div>` : `<div class="external-reading"><h2>Continúa en el sitio original</h2>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}<p>Esta noticia no tiene una copia del artículo disponible. Puedes guardar el enlace y abrirlo en tu navegador.</p><button class="primary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir sitio original</button></div>`}<p class="article-notice">${esc(view.notice)}</p></article>`;
+    NewsState.restoreFocus($('reader'), focus);
+  }
+  async function toggleSaved(id: string): Promise<void> {
+    if (saving) return; saving = true;
+    const isSaved = rows.find(r => r.id === id)?.saved || savedOnly;
+    const index = rows.findIndex(r => r.id === id), nextID = (rows[index + 1] || rows[index - 1])?.id;
+    const wasSelected = selection.id === id;
+    try {
+      await NewsAPI.call(isSaved ? 'unsave' : 'save', {id}); rows.forEach(r => { if (r.id === id) r.saved = !isSaved; }); renderList();
+      if (selection.current?.article.id === id) renderReader(selection.current);
+      toast(isSaved ? 'Noticia quitada de guardadas' : 'Noticia guardada');
+      if (savedOnly && isSaved) {
+        await refresh(false);
+        const next = rows.find(r => r.id === nextID) || rows[0];
+        if (wasSelected) { selection.invalidate(); if (next) await openArticle(next.id); else renderEmptyReader(); }
+        const control = [...$('news-list').querySelectorAll<HTMLElement>('[data-action="article"]')].find(n => n.dataset.id === next?.id);
+        (control || $('news-list').querySelector<HTMLElement>('.empty'))?.focus({preventScroll: true});
+      }
+    }
+    catch (e) { error(e); } finally { saving = false; }
+  }
+  async function navigate(id: string, saved: boolean): Promise<void> { category = id; savedOnly = saved; search = ''; ($('search') as HTMLInputElement).value = ''; selection.invalidate(); renderEmptyReader(); rows = []; cursor = ''; renderList(); $('workspace').classList.remove('reading'); $('news-list').scrollTop = 0; await refresh(true); }
+  async function loadMore(): Promise<void> {
+    if (!cursor) return; const generation = refreshIntent.version, expected = cursor;
+    try { const page = await NewsAPI.call<NewsPage>('list', {categoryId: category, savedOnly, search, cursor, limit: 100}); if (!refreshIntent.isCurrent(generation) || expected !== cursor) return; const known = new Set(rows.map(r => r.id)); rows.push(...page.items.filter(r => !known.has(r.id))); cursor = page.nextCursor; renderList(); } catch (e) { error(e); }
+  }
+  function settingsTab(tab: string): void {
+    document.querySelectorAll<HTMLElement>('[data-settings-panel]').forEach(p => p.hidden = p.dataset.settingsPanel !== tab);
+    document.querySelectorAll<HTMLElement>('[data-action="settings-tab"]').forEach(b => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
+  }
+  function renderSettings(): void {
+    const focus = NewsState.captureFocus($('settings'), document.activeElement);
+    $('topic-editor').innerHTML = bootstrap.categories.map(c => `<form class="topic-edit" data-form="rename-category" data-id="${esc(c.id)}"><label class="sr-only" for="category-${esc(c.id)}">Nombre de categoría</label><input id="category-${esc(c.id)}" name="name" value="${esc(c.name)}" required maxlength="100"><button class="secondary" type="submit">Renombrar</button><button class="danger-text" type="button" data-action="delete-category" data-id="${esc(c.id)}">Quitar</button></form>`).join('') || '<p>No tienes categorías. Crea la primera para empezar.</p>';
+    if (!bootstrap.categories.some(c => c.id === sourceCategory)) sourceCategory = bootstrap.categories[0]?.id || '';
+    $('source-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sourceCategory ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    $('feed-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    $('guardian-state').textContent = bootstrap.guardianConfigured ? 'Tu clave está configurada. No se muestra ni se devuelve a la interfaz.' : 'Opcional. La aplicación funciona con sus feeds sin esta clave.';
+    renderSources();
+    if (focus && !NewsState.restoreFocus($('settings'), focus)) $('new-category').focus();
+  }
+  function renderSources(): void {
+    const focus = NewsState.captureFocus($('source-editor'), document.activeElement);
+    $('source-editor').innerHTML = bootstrap.sources.filter(s => filterMode !== 'enabled' || s.enabled).map(source => {
+      const assignment = bootstrap.assignments.find(a => a.sourceId === source.id && a.categoryId === sourceCategory), status = bootstrap.statuses.find(s => s.sourceId === source.id);
+      const statusText = status?.errorCode ? statusLabel(status.errorCode) : status?.lastSuccessAt ? `Consultada ${relative(status.lastSuccessAt)}${status.latestPublishedAt ? ' · última publicación: ' + relative(status.latestPublishedAt) : ''}` : 'Pendiente de primera comprobación';
+      return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(categoryName(sourceCategory))}</label>${assignment ? `<form class="source-rules" data-form="rules" data-id="${esc(source.id)}"><label>Filtrar por palabras <input name="terms" value="${esc(assignment.rule.terms?.join(', ') || '')}" placeholder="Vacío: todas las noticias"></label><button class="secondary" type="submit">Aplicar</button></form>` : ''}</section>`;
+    }).join('');
+    if (focus && !NewsState.restoreFocus($('source-editor'), focus)) $('source-category').focus();
+  }
+  async function openSettings(): Promise<void> { try { bootstrap = await NewsAPI.call<NewsBootstrap>('bootstrap'); renderSettings(); settingsTab('topics'); ($('settings') as HTMLDialogElement).showModal(); } catch (e) { error(e); } }
+  async function preferencesChanged(): Promise<void> { bootstrap = await NewsAPI.call<NewsBootstrap>('bootstrap'); renderSettings(); renderNavigation(); await refresh(false); }
+  async function submit(form: HTMLFormElement): Promise<void> {
+    const values = new FormData(form); const button = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (button) button.disabled = true;
+    try {
+      switch (form.dataset.form) {
+        case 'add-category': await NewsAPI.call('putCategory', {name: values.get('name')}); form.reset(); await preferencesChanged(); break;
+        case 'rename-category': { const old = bootstrap.categories.find(c => c.id === form.dataset.id)!; await NewsAPI.call('putCategory', {...old, name: values.get('name')}); await preferencesChanged(); break; }
+        case 'rules': await NewsAPI.call('setAssignment', {sourceId: form.dataset.id, categoryId: sourceCategory, rule: {terms: String(values.get('terms') || '').split(',').map(s => s.trim()).filter(Boolean)}}); await preferencesChanged(); toast('Filtro aplicado a las noticias disponibles'); break;
+        case 'add-feed': {
+          const url = String(values.get('url') || ''), categoryId = String(values.get('categoryId') || '');
+          if (!categoryId) throw new Error('Crea una categoría antes de agregar una fuente.');
+          $('feed-message').textContent = 'Buscando un canal disponible…';
+          const choices = await NewsAPI.call<FeedChoice[]>('discover', {url});
+          if (!choices.length) throw new Error('No encontramos un feed compatible. Puedes agregar la URL RSS/Atom directamente o elegir otra fuente.');
+          if (choices.length === 1) { await NewsAPI.call('addFeed', {url: choices[0].url, categoryId}); $('feed-message').textContent = 'Fuente agregada. Las noticias se buscarán automáticamente.'; form.reset(); await preferencesChanged(); }
+          else { $('feed-choices').innerHTML = '<p>Elige el canal que quieres agregar:</p>' + choices.map(c => `<button class="feed-choice secondary" type="button" data-action="choose-feed" data-url="${esc(c.url)}" data-category="${esc(categoryId)}">${esc(c.title || c.url)}</button>`).join(''); $('feed-message').textContent = ''; }
+          break;
+        }
+        case 'guardian': await NewsAPI.call('setCredential', {ref: 'guardian', value: values.get('key')}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: true}); form.reset(); await preferencesChanged(); toast('Clave guardada y fuente activada'); break;
+      }
+    } catch (e) { error(e); if (form.dataset.form === 'add-feed') $('feed-message').textContent = e instanceof Error ? e.message : String(e); }
+    finally { if (button) button.disabled = false; }
+  }
+  async function clicked(event: MouseEvent): Promise<void> {
+    const anchor = (event.target as Element).closest<HTMLAnchorElement>('.article-body a');
+    if (anchor) { event.preventDefault(); try { await NewsAPI.call('openLink', {url: anchor.href}); } catch (e) { error(e); } return; }
+    const button = (event.target as Element).closest<HTMLElement>('[data-action]'); if (!button) return;
+    try {
+      switch (button.dataset.action) {
+        case 'home': await navigate('', false); break;
+        case 'saved': await navigate('', true); break;
+        case 'category': await navigate(button.dataset.id || '', false); break;
+        case 'article': await openArticle(button.dataset.id!); break;
+        case 'bookmark': await toggleSaved(button.dataset.id!); break;
+        case 'original': await NewsAPI.call('open', {id: button.dataset.id, fromSaved: savedOnly}); break;
+        case 'settings': await openSettings(); break;
+        case 'close-settings': ($('settings') as HTMLDialogElement).close(); break;
+        case 'settings-tab': settingsTab(button.dataset.tab!); break;
+        case 'source-link': await NewsAPI.call('openLink', {url: button.dataset.url}); break;
+        case 'more': await loadMore(); break;
+        case 'back-list': $('workspace').classList.remove('reading'); break;
+        case 'theme': document.documentElement.classList.toggle('dark'); button.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark'))); break;
+        case 'delete-category': if (confirm(`¿Quitar «${categoryName(button.dataset.id!)}»? Tus noticias guardadas se conservarán.`)) { await NewsAPI.call('deleteCategory', {id: button.dataset.id}); await preferencesChanged(); } break;
+        case 'delete-key': await NewsAPI.call('deleteCredential', {ref: 'guardian'}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: false}); await preferencesChanged(); break;
+        case 'choose-feed': button.setAttribute('disabled',''); await NewsAPI.call('addFeed', {url: button.dataset.url, categoryId: button.dataset.category}); $('feed-choices').innerHTML = ''; $('feed-message').textContent = 'Fuente agregada.'; await preferencesChanged(); break;
+      }
+    } catch (e) { error(e); }
+  }
+  async function changed(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    try {
+      if (input.id === 'source-category') { sourceCategory = input.value; renderSources(); }
+      if (input.id === 'source-filter') { filterMode = input.value; renderSources(); }
+      if (input.dataset.action === 'source-toggle') { await NewsAPI.call('setSourceEnabled', {id: input.dataset.id, enabled: input.checked}); await preferencesChanged(); }
+      if (input.dataset.action === 'assignment-toggle') { await NewsAPI.call(input.checked ? 'setAssignment' : 'removeAssignment', {sourceId: input.dataset.id, categoryId: sourceCategory, rule: {terms: []}}); await preferencesChanged(); }
+    } catch (e) { error(e); await preferencesChanged(); }
+  }
+  async function init(): Promise<void> {
+    if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+    renderEmptyReader();
+    document.addEventListener('click', event => { void clicked(event); });
+    document.addEventListener('change', event => { void changed(event); });
+    document.addEventListener('submit', event => { const form = event.target as HTMLFormElement; if (!form.dataset.form) return; event.preventDefault(); void submit(form); });
+    $('search').addEventListener('input', event => { search = (event.target as HTMLInputElement).value; refreshIntent.invalidate(); clearTimeout(searchTimer); searchTimer = setTimeout(() => { void refresh(false); }, 200); });
+    document.addEventListener('keydown', event => { const typing = /INPUT|TEXTAREA|SELECT/.test((event.target as Element).tagName); if (event.key === '/' && !typing && !($('settings') as HTMLDialogElement).open) { event.preventDefault(); $('search').focus(); } if (event.key === 'Escape' && !($('settings') as HTMLDialogElement).open) $('workspace').classList.remove('reading'); });
+    window.__nativeEvent = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { void refresh(false); }, 100); };
+    await refresh(true);
+  }
+  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { void init(); });
+}
