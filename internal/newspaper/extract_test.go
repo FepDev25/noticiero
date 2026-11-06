@@ -68,6 +68,22 @@ func TestExtractPrefersCompleteRSSAndRejectsUnsafeOrIncompleteBodies(t *testing.
 	}
 }
 
+func TestCompleteRSSPlainTextDoesNotRequireHTMLParagraphs(t *testing.T) {
+	body := strings.Repeat("Texto editorial completo de una noticia suministrada por la fuente. ", 10) + "Una nota &lt;literal&gt; al final."
+	a := domain.Article{URL: "https://example.com/news", BodyHTML: body, ContentKind: "body"}
+	got, e := Extract(a, nil)
+	if e != nil || got.Method != "rss" || !strings.HasPrefix(got.BodyHTML, "<p>") || domain.PlainText(got.BodyHTML) != domain.PlainText(body) {
+		t.Fatal(got, e)
+	}
+	if strings.Contains(got.BodyHTML, "<literal>") {
+		t.Fatal("plain text became markup", got.BodyHTML)
+	}
+	a.ContentKind = "excerpt"
+	if _, e = Extract(a, nil); e == nil {
+		t.Fatal("long plain excerpt accepted as full article")
+	}
+}
+
 type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
@@ -107,7 +123,7 @@ func TestCreateEditionSkipsIncompleteWithoutChangingArticleCache(t *testing.T) {
 	}
 	defer db.Close()
 	ctx := context.Background()
-	s := domain.Source{ID: "s", PublisherID: "p", Name: "BBC", URL: "https://feeds.bbci.co.uk/mundo/rss.xml", Kind: "feed", Enabled: true, Verified: true}
+	s := domain.Source{ID: "s", PublisherID: "p", Name: "BBC", URL: "https://feeds.bbci.co.uk/mundo/rss.xml", Kind: "feed", Enabled: true, Verified: false}
 	db.PutSource(ctx, s)
 	db.PutCategory(ctx, domain.Category{ID: "world", Name: "Mundo", Rank: 1})
 	db.SetAssignment(ctx, domain.Assignment{SourceID: s.ID, CategoryID: "world"})
@@ -132,5 +148,46 @@ func TestCreateEditionSkipsIncompleteWithoutChangingArticleCache(t *testing.T) {
 	cancel()
 	if _, e = service.Create(cancelled, domain.NewspaperSelection{}); e == nil {
 		t.Fatal("accepted cancellation")
+	}
+}
+
+func TestLegacyFeedBodyDoesNotNeedSiteConnectorVerification(t *testing.T) {
+	for _, kind := range []domain.SourceKind{"feed", "site"} {
+		t.Run(string(kind), func(t *testing.T) {
+			db, e := store.Open(filepath.Join(t.TempDir(), "news.db"))
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer db.Close()
+			ctx := context.Background()
+			source := domain.Source{ID: "old-source", PublisherID: "publisher", Name: "Fuente instalada", URL: "https://example.com/feed", Kind: kind, Enabled: true, Verified: false}
+			if e = db.PutSource(ctx, source); e != nil {
+				t.Fatal(e)
+			}
+			if e = db.PutCategory(ctx, domain.Category{ID: "ecuador", Name: "Ecuador"}); e != nil {
+				t.Fatal(e)
+			}
+			if e = db.SetAssignment(ctx, domain.Assignment{SourceID: source.ID, CategoryID: "ecuador"}); e != nil {
+				t.Fatal(e)
+			}
+			body := "<p>" + paragraph + "</p><p>" + paragraph + "Final del artículo.</p>"
+			if e = db.Ingest(ctx, source, domain.FetchResult{CheckedAt: time.Now(), Entries: []domain.Entry{{Article: domain.Article{Title: "Texto completo de una fuente antigua", URL: "https://example.com/news", ContentKind: "body", BodyHTML: body}}}}); e != nil {
+				t.Fatal(e)
+			}
+			client := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+				t.Fatal("unexpected network", r.URL)
+				return nil, context.Canceled
+			})}
+			edition, e := New(db, client).Create(ctx, domain.NewspaperSelection{SourceIDs: []domain.ID{source.ID}})
+			if kind == "site" {
+				if e == nil {
+					t.Fatal("unverified site connector accepted")
+				}
+				return
+			}
+			if e != nil || len(edition.Items) != 1 || !strings.Contains(edition.Items[0].Article.BodyHTML, "Final del artículo") {
+				t.Fatal("legacy feed excluded", edition, e)
+			}
+		})
 	}
 }

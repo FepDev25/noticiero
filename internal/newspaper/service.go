@@ -128,7 +128,10 @@ func balanced(in []domain.NewspaperCandidate) []domain.NewspaperCandidate {
 func (s *Service) prepare(ctx context.Context, c domain.NewspaperCandidate, selection domain.NewspaperSelection) (domain.NewspaperItem, domain.NewspaperImage, bool) {
 	a := c.Article
 	none := domain.NewspaperImage{}
-	if !c.Source.Verified || isLive(a.URL) || strings.TrimSpace(a.Title) == "" {
+	// Verified gates site-specific connectors, as it does in sources.siteAdapter.
+	// Feeds installed by older releases can legitimately retain false here; their
+	// supplied bodies and supported publisher HTML still undergo Extract validation.
+	if (c.Source.Kind == "site" && !c.Source.Verified) || isLive(a.URL) || strings.TrimSpace(a.Title) == "" {
 		return domain.NewspaperItem{}, none, false
 	}
 	var raw []byte
@@ -139,7 +142,7 @@ func (s *Service) prepare(ctx context.Context, c domain.NewspaperCandidate, sele
 				return domain.NewspaperItem{}, none, false
 			}
 			raw = body
-		} else if a.ContentKind != "body" || !enoughBody(a.BodyHTML) {
+		} else if a.ContentKind != "body" || !completeRSS(a.BodyHTML) {
 			return domain.NewspaperItem{}, none, false
 		}
 	}

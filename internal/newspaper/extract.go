@@ -116,7 +116,7 @@ func enoughBody(raw string) bool {
 }
 
 func completeRSS(raw string) bool {
-	if !enoughBody(raw) {
+	if !enoughBody(raw) && !plainRSS(raw) {
 		return false
 	}
 	root, _ := html.Parse(strings.NewReader(raw))
@@ -133,6 +133,26 @@ func completeRSS(raw string) bool {
 		}
 	})
 	return !truncated
+}
+
+// Some full-content feeds supply a single plain-text body, without HTML blocks.
+// Its source-declared content kind is checked separately; a long excerpt must
+// never become eligible just because it is long or lacks markup.
+func plainRSS(raw string) bool {
+	if len(raw) > 200000 || utf8.RuneCountInString(domain.PlainText(raw)) < 300 {
+		return false
+	}
+	root, e := html.Parse(strings.NewReader(raw))
+	if e != nil {
+		return false
+	}
+	plain := true
+	visit(root, func(n *html.Node) {
+		if n.Type == html.ElementNode && n.Data != "html" && n.Data != "head" && n.Data != "body" {
+			plain = false
+		}
+	})
+	return plain
 }
 func promo(s string) bool {
 	return strings.HasPrefix(s, "También puedes seguirnos en") || strings.HasPrefix(s, "Y no olvides suscribirte aquí a nuestro newsletter")
@@ -232,15 +252,20 @@ func Extract(a domain.Article, raw []byte) (Extracted, error) {
 		feed, _ := html.Parse(strings.NewReader(a.BodyHTML))
 		readMedia(&out, feed, a.URL)
 	}
+	plainFeed := false
 	if a.ContentKind == "body" && completeRSS(a.BodyHTML) {
 		out.BodyHTML, e = reader.Sanitize(a.BodyHTML, a.URL)
 		out.Method = "rss"
+		plainFeed = plainRSS(a.BodyHTML)
+		if plainFeed {
+			out.BodyHTML = "<p>" + out.BodyHTML + "</p>"
+		}
 	} else if scope != nil {
 		out.BodyHTML, e = reader.Sanitize(renderNode(cloneEditorial(scope)), a.URL)
 	} else {
 		return out, errors.New("no hay un cuerpo editorial verificable")
 	}
-	if e != nil || !enoughBody(out.BodyHTML) {
+	if e != nil || (!plainFeed && !enoughBody(out.BodyHTML)) {
 		return Extracted{}, errors.New("el cuerpo editorial está incompleto o es demasiado breve")
 	}
 	return out, nil
