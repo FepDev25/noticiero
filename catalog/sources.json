@@ -323,5 +323,113 @@
         }
       }
     ]
+  },
+  "subsections": {
+    "version": "2026-11-06-subsections-v1",
+    "parentNames": {
+      "deportes": "Deportes"
+    },
+    "links": [
+      {
+        "id": "mmos",
+        "parentId": "games"
+      }
+    ],
+    "categories": [
+      {
+        "id": "chelsea-fc",
+        "name": "Chelsea FC",
+        "parentId": "deportes"
+      },
+      {
+        "id": "denver-nuggets",
+        "name": "Denver Nuggets",
+        "parentId": "deportes"
+      },
+      {
+        "id": "novak-djokovic",
+        "name": "Novak Djokovic",
+        "parentId": "deportes"
+      }
+    ],
+    "sources": [
+      {
+        "id": "guardian-chelsea",
+        "publisherId": "guardian",
+        "name": "The Guardian · Chelsea FC",
+        "url": "https://www.theguardian.com/football/chelsea/rss",
+        "kind": "feed",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "chelsea-fc"
+        ],
+        "note": "Feed temático público comprobado el 2026-11-06."
+      },
+      {
+        "id": "guardian-djokovic",
+        "publisherId": "guardian",
+        "name": "The Guardian · Novak Djokovic",
+        "url": "https://www.theguardian.com/sport/novak-djokovic/rss",
+        "kind": "feed",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "novak-djokovic"
+        ],
+        "note": "Feed temático público comprobado el 2026-11-06."
+      }
+    ],
+    "assignments": [
+      {
+        "sourceId": "guardian-chelsea",
+        "categoryId": "chelsea-fc",
+        "rule": {}
+      },
+      {
+        "sourceId": "guardian-djokovic",
+        "categoryId": "novak-djokovic",
+        "rule": {}
+      },
+      {
+        "sourceId": "bbc-football",
+        "categoryId": "chelsea-fc",
+        "rule": {
+          "terms": [
+            "chelsea"
+          ],
+          "topics": [
+            "Chelsea"
+          ]
+        }
+      },
+      {
+        "sourceId": "guardian-nba",
+        "categoryId": "denver-nuggets",
+        "rule": {
+          "terms": [
+            "nuggets"
+          ],
+          "topics": [
+            "Denver Nuggets"
+          ]
+        }
+      },
+      {
+        "sourceId": "bbc-tennis",
+        "categoryId": "novak-djokovic",
+        "rule": {
+          "terms": [
+            "djokovic",
+            "đoković"
+          ],
+          "topics": [
+            "Novak Djokovic"
+          ]
+        }
+      }
+    ]
   }
 }

@@ -20,6 +20,8 @@ func TestGamesCatalogUpgradeSaveAndOfflineRestart(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	sections := c.Subsections
+	c.Subsections = domain.SubsectionDefaults{}
 	dir := t.TempDir()
 	paths := platform.AppPaths{DataDir: filepath.Join(dir, "data"), ConfigDir: filepath.Join(dir, "config"), StateDir: filepath.Join(dir, "state")}
 	s, e := New(paths, c, nil)
@@ -35,6 +37,7 @@ func TestGamesCatalogUpgradeSaveAndOfflineRestart(t *testing.T) {
 		t.Fatal(e)
 	}
 	s.Close()
+	c.Subsections = sections
 	extra, _ := os.ReadFile("../../catalog/games.json")
 	if e = catalog.AddFeature(&c, extra); e != nil {
 		t.Fatal(e)
@@ -44,8 +47,20 @@ func TestGamesCatalogUpgradeSaveAndOfflineRestart(t *testing.T) {
 		t.Fatal(e)
 	}
 	b, e := s.Bootstrap()
-	if e != nil || len(b.Categories) != 7 || len(b.Follows) != 12 || len(b.Sources) != 40 {
+	if e != nil || len(b.Categories) != 10 || len(b.Follows) != 12 || len(b.Sources) != 42 {
 		t.Fatalf("cats=%d follows=%d sources=%d err=%v", len(b.Categories), len(b.Follows), len(b.Sources), e)
+	}
+	sportsChildren := 0
+	for _, cat := range b.Categories {
+		if cat.ID == b.FeatureCategories["mmos"] && cat.ParentID != b.FeatureCategories["games"] {
+			t.Fatal("MMOs not nested below Games")
+		}
+		if cat.ParentID == "deportes" {
+			sportsChildren++
+		}
+	}
+	if sportsChildren != 3 {
+		t.Fatal("sports subsections missing", sportsChildren)
 	}
 	for i, cat := range before.Categories {
 		if b.Categories[i] != cat {

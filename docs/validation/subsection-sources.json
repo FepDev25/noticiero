@@ -1,0 +1,44 @@
+[
+  {
+    "probe": {
+      "sourceId": "guardian-chelsea",
+      "url": "https://www.theguardian.com/football/chelsea/rss",
+      "checkedAt": "2026-11-06T19:01:56.032064154Z",
+      "technicalOK": true,
+      "count": 20,
+      "bodyCount": 0,
+      "latestPublishedAt": "2026-11-06T00:01:37Z",
+      "recent": true
+    },
+    "responseSHA256": "276cabf6d3b3eafa32b08e70110d0fd29c2b810031885aef3888163d810e7097",
+    "selectedEntries": 20
+  },
+  {
+    "probe": {
+      "sourceId": "guardian-djokovic",
+      "url": "https://www.theguardian.com/sport/novak-djokovic/rss",
+      "checkedAt": "2026-11-06T19:01:56.038059429Z",
+      "technicalOK": true,
+      "count": 20,
+      "bodyCount": 0,
+      "latestPublishedAt": "2026-11-05T01:55:41Z",
+      "recent": true
+    },
+    "responseSHA256": "26d3b44f3b804aead038dbdc2769f7678e74b3a70b5a161e269e226c2f72273a",
+    "selectedEntries": 20
+  },
+  {
+    "probe": {
+      "sourceId": "guardian-nba",
+      "url": "https://www.theguardian.com/sport/nba/rss",
+      "checkedAt": "2026-11-06T19:01:56.044859236Z",
+      "technicalOK": true,
+      "count": 20,
+      "bodyCount": 0,
+      "latestPublishedAt": "2026-11-06T14:01:54Z",
+      "recent": true
+    },
+    "responseSHA256": "00af602e1c7ee1c041c01de14ce7aa5a3c7835724fac34cb6e4ef679c199dd28",
+    "selectedEntries": 1
+  }
+]

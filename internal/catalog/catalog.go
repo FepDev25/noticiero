@@ -24,11 +24,12 @@ type SiteRecipe struct {
 	Domains         []string `json:"domains"`
 }
 type Catalog struct {
-	Feature    domain.FeatureBundle    `json:"feature"`
-	Selection  store.SelectionDefaults `json:"selection"`
-	Sources    []domain.Source         `json:"sources"`
-	Categories []domain.Category       `json:"categories"`
-	Recipes    []SiteRecipe            `json:"recipes"`
+	Subsections domain.SubsectionDefaults `json:"subsections"`
+	Feature     domain.FeatureBundle      `json:"feature"`
+	Selection   store.SelectionDefaults   `json:"selection"`
+	Sources     []domain.Source           `json:"sources"`
+	Categories  []domain.Category         `json:"categories"`
+	Recipes     []SiteRecipe              `json:"recipes"`
 }
 
 func Parse(b []byte) (Catalog, error) {
@@ -49,7 +50,7 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 		if e := db.InstallSelectionDefaults(ctx, c.Selection); e != nil {
 			return e
 		}
-		return db.InstallFeature(ctx, c.Feature)
+		return installExtensions(ctx, db, c)
 	}
 	for _, category := range c.Categories {
 		if e := db.PutCategory(ctx, category); e != nil {
@@ -72,7 +73,14 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 	if e := db.InstallSelectionDefaults(ctx, c.Selection); e != nil {
 		return e
 	}
-	return db.InstallFeature(ctx, c.Feature)
+	return installExtensions(ctx, db, c)
+}
+
+func installExtensions(ctx context.Context, db *store.DB, c Catalog) error {
+	if e := db.InstallFeature(ctx, c.Feature); e != nil {
+		return e
+	}
+	return db.InstallSubsections(ctx, c.Subsections)
 }
 
 // Only replace the exact URLs shipped in 0.1. Keep user edits and assignments.
@@ -116,5 +124,5 @@ func AddFeature(c *Catalog, b []byte) error {
 	return nil
 }
 func (c Catalog) AllSources() []domain.Source {
-	return append(append([]domain.Source(nil), c.Sources...), c.Feature.Sources...)
+	return append(append(append([]domain.Source(nil), c.Sources...), c.Feature.Sources...), c.Subsections.Sources...)
 }
