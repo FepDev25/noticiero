@@ -1,0 +1,91 @@
+# Mi Noticiero
+
+Noticiero personal de escritorio para Arch Linux y GNOME, con Go, GTK4/WebKitGTK, SQLite y una interfaz TypeScript. Distribución de tres paneles: categorías, lista de noticias y lector.
+
+## Uso
+
+El ejecutable compilado queda en `dist/mi-noticiero`:
+
+```sh
+./dist/mi-noticiero
+```
+
+Muestra lo almacenado y consulta las fuentes automáticamente al abrir, al recuperar foco después de dos minutos y cada diez minutos mientras sigue abierta. No hay botón de actualización. Cerrar la ventana termina la aplicación y sus consultas.
+
+Desde **Personalizar** puedes crear o quitar categorías, activar fuentes, asociarlas a temas, filtrar por palabras y agregar la URL de un sitio o feed. Los filtros aceptan cualquier palabra de la lista separada por comas; una lista vacía incluye todo el contenido de la fuente. Busca títulos, extractos y nombres de medios en la sección actual.
+
+La lectura interna muestra el texto suministrado por cada fuente, saneado y sin recursos activos. Un extracto o enlace se identifica como tal. **Abrir original** usa el navegador predeterminado, donde puedes utilizar tu suscripción al medio. La aplicación no importa contraseñas ni sesiones del navegador.
+
+**Guardar** conserva los datos y el texto que ya esté disponible. Las copias guardadas permanecen aunque cambie el original o quites una categoría; solo una copia sin cuerpo puede completarse cuando llegue el texto. Las imágenes remotas no forman parte de la lectura sin conexión. La caché normal dura treinta días; las guardadas no caducan.
+
+## Lanzador de GNOME
+
+Para instalar el ejecutable y su ícono en tu usuario, desde tu terminal:
+
+```sh
+make install-user
+```
+
+Instala el binario en `~/.local/bin/mi-noticiero`, la entrada `local.mi_noticiero.desktop` en el directorio XDG de aplicaciones y el ícono en el tema hicolor del usuario. Después busca **Mi Noticiero** en el lanzador de GNOME.
+
+```sh
+make uninstall-user
+```
+
+Desinstala únicamente binario, lanzador e ícono; conserva noticias y configuración. Para probar el instalador sin afectar tus ubicaciones normales, usa `DESTDIR=/tmp/mi-noticiero-stage make install-user`.
+
+## Compilación y comprobaciones
+
+Herramientas de desarrollo: Go 1.27, compilador C, `pkg-config`, Node/npm, TypeScript (`tsc`) y Python 3 para el instalador. Bibliotecas nativas: GTK4, WebKitGTK 6.0 y SQLite. No se necesita Node para ejecutar el producto instalado.
+
+```sh
+pkg-config --modversion gtk4 webkitgtk-6.0 sqlite3
+make desktop-build
+make check
+make test
+```
+
+Los dos módulos Go están fijados en `go.mod`/`go.sum`. La compilación de la interfaz usa el TypeScript instalado, sin bundler ni dependencias JavaScript de ejecución. La suite de interfaz utiliza el runner de Node y no necesita Vitest.
+
+Pruebas adicionales:
+
+```sh
+./dist/mi-noticiero --self-check --profile-dir /tmp/mi-noticiero-check
+make probe-sources
+make test-e2e
+```
+
+La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ventana ni las fuentes en vivo. `probe-sources` consulta las fuentes activas y escribe `docs/validation/sources.json`; devuelve error si alguna falla. `test-e2e` necesita Playwright y un Chromium ejecutable; acepta las variables `PLAYWRIGHT_MODULE` y `CHROMIUM_EXECUTABLE`. Las pruebas de navegador usan datos de prueba y no sustituyen una prueba del host GTK/WebKit real.
+
+## Fuentes y estado de esta entrega
+
+El catálogo contiene 21 candidatos de la investigación, 19 activos para intentar su primera consulta automáticamente. Incluye Ecuador, mundo, IA/agentes, fútbol, NBA, tenis y anime/manga. Los candidatos aún no comprobados conservan `verified: false`; una consulta exitosa y la fecha de publicación se muestran separadas en la interfaz. El indicador no presenta una descarga como prueba de calidad o cobertura editorial.
+
+La API de Guardian está desactivada inicialmente. Puedes consultar sus condiciones, obtener tu propia clave y guardarla desde **Personalizar → API opcional**. La app la almacena en configuración privada y no la devuelve a la interfaz. No contrata servicios ni genera resúmenes con LLM.
+
+Los conectores de sitios requieren una receta validada para el dominio. El motor existe, pero no se activó ninguna receta sin haber podido comprobar el sitio. No se promete extraer contenido de cualquier URL.
+
+**Verificación en tu escritorio:** las capturas proporcionadas por el usuario confirman que la ventana abre en GNOME, las categorías muestran noticias reales y funciona la lectura interna y la presentación de extractos. La sesión automatizada de construcción sigue sin acceso a pantalla y red. La cobertura completa, frescura de todas las fuentes y los recorridos restantes se detallan en [aceptación](docs/validation/acceptance.md).
+
+## Datos locales
+
+- Noticias, categorías y guardadas: `$XDG_DATA_HOME/mi-noticiero/news.db`; por defecto `~/.local/share/mi-noticiero/news.db`.
+- Claves opcionales: `$XDG_CONFIG_HOME/mi-noticiero/credentials.json`; por defecto `~/.config/mi-noticiero/credentials.json`, permisos 0600.
+- Directorio de estado: `$XDG_STATE_HOME/mi-noticiero`; por defecto `~/.local/state/mi-noticiero`.
+
+Un perfil de prueba separado evita utilizar tus datos normales:
+
+```sh
+./dist/mi-noticiero --profile-dir /tmp/mi-noticiero-manual
+```
+
+No hay servidor central, cuenta de la aplicación ni sincronización. Si la aplicación permanece cerrada durante días, un feed puede haber descartado publicaciones antiguas; abrirla recupera lo que las fuentes aún entreguen.
+
+## Decisiones y documentos
+
+- [Diseño aprobado](docs/superpowers/specs/2026-11-06-mi-noticiero-design.md).
+- [Plan y contratos](docs/superpowers/plans/2026-11-06-mi-noticiero-implementation.md).
+- [Cambio de host y dependencias](docs/decisions/desktop.md).
+- [Investigación de fuentes](docs/research/2026-11-06-fuentes-noticias.md).
+
+El usuario inicializó Git después de la primera entrega. El código, las pruebas y la documentación se organizan en commits por responsabilidad; los ejecutables, cachés, credenciales y bases locales quedan fuera del repositorio.

@@ -1,0 +1,211 @@
+[
+  {
+    "sourceId": "universo-ecuador",
+    "url": "https://www.eluniverso.com/arc/outboundfeeds/rss-subsection/noticias/ecuador?outputType=xml",
+    "checkedAt": "2026-11-06T14:26:16.428143421Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "universo-politica",
+    "url": "https://www.eluniverso.com/arc/outboundfeeds/rss-subsection/noticias/politica?outputType=xml",
+    "checkedAt": "2026-11-06T14:26:16.429338781Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "comercio",
+    "url": "https://www.elcomercio.com/feed/",
+    "checkedAt": "2026-11-06T14:26:16.429508283Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "planv",
+    "url": "https://planv.com.ec/feed/",
+    "checkedAt": "2026-11-06T14:26:16.429586888Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "ecuadorchequea",
+    "url": "https://ecuadorchequea.com/feed/",
+    "checkedAt": "2026-11-06T14:26:16.429654952Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "bbc-mundo",
+    "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
+    "checkedAt": "2026-11-06T14:26:16.430069694Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "dw-es",
+    "url": "https://rss.dw.com/rdf/rss-sp-all",
+    "checkedAt": "2026-11-06T14:26:16.430295383Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "aljazeera",
+    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "checkedAt": "2026-11-06T14:26:16.43043144Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "guardian-world",
+    "url": "https://www.theguardian.com/world/rss",
+    "checkedAt": "2026-11-06T14:26:16.430576366Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "openai",
+    "url": "https://openai.com/news/rss.xml",
+    "checkedAt": "2026-11-06T14:26:16.430701015Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "huggingface",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "checkedAt": "2026-11-06T14:26:16.430834496Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "google-ai",
+    "url": "https://blog.google/technology/ai/rss/",
+    "checkedAt": "2026-11-06T14:26:16.430953075Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "claude-code",
+    "url": "https://github.com/anthropics/claude-code/releases.atom",
+    "checkedAt": "2026-11-06T14:26:16.431087787Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "codex",
+    "url": "https://github.com/openai/codex/releases.atom",
+    "checkedAt": "2026-11-06T14:26:16.431287754Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "bbc-football",
+    "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+    "checkedAt": "2026-11-06T14:26:16.431425121Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "bbc-tennis",
+    "url": "https://feeds.bbci.co.uk/sport/tennis/rss.xml",
+    "checkedAt": "2026-11-06T14:26:16.431539597Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "guardian-nba",
+    "url": "https://www.theguardian.com/sport/nba/rss",
+    "checkedAt": "2026-11-06T14:26:16.431668759Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "crunchyroll",
+    "url": "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
+    "checkedAt": "2026-11-06T14:26:16.431784213Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  },
+  {
+    "sourceId": "ann",
+    "url": "https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us",
+    "checkedAt": "2026-11-06T14:26:16.431931452Z",
+    "technicalOK": false,
+    "count": 0,
+    "bodyCount": 0,
+    "latestPublishedAt": null,
+    "recent": false,
+    "error": "fuente no disponible (network)"
+  }
+]
