@@ -1,4 +1,4 @@
 {
   "compilerOptions":{"target":"ES2022","module":"CommonJS","lib":["ES2022","DOM","DOM.Iterable"],"strict":true,"rootDir":"src","outDir":"../.superpowers/ui-compiled","removeComments":false,"noEmitOnError":true},
-  "files":["src/state.ts","src/api.ts","src/main.ts"]
+  "files":["src/state.ts","src/api.ts","src/newspaper-state.ts","src/newspaper.ts","src/main.ts"]
 }

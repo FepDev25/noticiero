@@ -11,6 +11,11 @@ interface NewsTranslation {view: NewsView; cached: boolean; provider: string}
 interface NewsView { contentHash?: string; article: NewsArticle; sourceName: string; notice: string }
 interface NewsPage { items: NewsRow[]; nextCursor: string }
 interface FeedChoice { url: string; title: string; format: string }
+interface NewspaperSelection {categoryIds: string[]; sourceIds: string[]; limit: number}
+interface NewspaperItem {article: NewsArticle; sourceName: string; section: string; categoryIds: string[]; imageKey?: string; imageCaption?: string; imageCredit?: string; method: string; contentHash: string}
+interface NewspaperEdition {id: string; title: string; createdAt: string; kept: boolean; selection: NewspaperSelection; items: NewspaperItem[]; examined: number; omitted: number}
+interface NewspaperSummary {id: string; title: string; createdAt: string; kept: boolean; count: number}
+interface NewspaperImage {key: string; dataUrl: string; width: number; height: number; sourceUrl: string}
 interface Window {
   webkit?: { messageHandlers: { native: { postMessage(message: string): void } } };
   __nativeReceive?: (response: {id: number; result: unknown; error?: string}) => void;

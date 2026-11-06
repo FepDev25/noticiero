@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -16,7 +17,7 @@ import (
 	"sync"
 )
 
-//go:embed frontend/index.html frontend/src/styles.css frontend/dist/app.js catalog/sources.json catalog/games.json
+//go:embed frontend/index.html frontend/src/styles.css frontend/src/newspaper.css frontend/assets/newspaper/* frontend/dist/app.js catalog/sources.json catalog/games.json
 var assets embed.FS
 
 func main() {
@@ -74,6 +75,9 @@ func run() error {
 	}
 	document, _ := assets.ReadFile("frontend/index.html")
 	css, _ := assets.ReadFile("frontend/src/styles.css")
+	newspaperCSS, _ := assets.ReadFile("frontend/src/newspaper.css")
+	newspaperFont, _ := assets.ReadFile("frontend/assets/newspaper/masthead.ttf")
+	css = append(css, []byte("\n"+strings.ReplaceAll(string(newspaperCSS), "/*NEWSPAPER_FONT*/", base64.StdEncoding.EncodeToString(newspaperFont)))...)
 	javascript, _ := assets.ReadFile("frontend/dist/app.js")
 	html := strings.Replace(string(document), "/*APP_CSS*/", string(css), 1)
 	html = strings.Replace(html, "/*APP_JS*/", string(javascript), 1)

@@ -5,7 +5,7 @@ export GOFLAGS ?= -buildvcs=false
 GO ?= go
 
 .PHONY: check test desktop-build desktop-dev probe-sources test-e2e install-user uninstall-user
-frontend/dist/app.js: frontend/src/main.ts frontend/src/state.ts frontend/src/api.ts frontend/tsconfig.json frontend/build.mjs
+frontend/dist/app.js: frontend/src/main.ts frontend/src/state.ts frontend/src/api.ts frontend/src/newspaper-state.ts frontend/src/newspaper.ts frontend/tsconfig.json frontend/build.mjs
 	npm --prefix frontend run build
 
 check: frontend/dist/app.js
@@ -30,6 +30,7 @@ probe-sources:
 
 test-e2e: frontend/dist/app.js
 	node frontend/tests/browser-check.cjs
+	node frontend/tests/newspaper-browser.cjs
 
 install-user: desktop-build
 	bash packaging/linux/install.sh

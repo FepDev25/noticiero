@@ -288,6 +288,7 @@ namespace NewsUI {
     const button = (event.target as Element).closest<HTMLElement>('[data-action]'); if (!button) return;
     try {
       switch (button.dataset.action) {
+        case 'newspaper': await NewspaperUI.open(bootstrap,category); break;
         case 'manage-follows': await openSettings(); settingsTab('follows'); break;
         case 'new-follow': editFollow(); break;
         case 'edit-follow': editFollow(button.dataset.id); break;
@@ -340,7 +341,7 @@ namespace NewsUI {
     document.addEventListener('change', event => { void changed(event); });
     document.addEventListener('submit', event => { const form = event.target as HTMLFormElement; if (!form.dataset.form) return; event.preventDefault(); void submit(form); });
     $('search').addEventListener('input', event => { search = (event.target as HTMLInputElement).value; refreshIntent.invalidate(); clearTimeout(searchTimer); searchTimer = setTimeout(() => { void refresh(false); }, 200); });
-    document.addEventListener('keydown', event => { const typing = /INPUT|TEXTAREA|SELECT/.test((event.target as Element).tagName); if (event.key === '/' && !typing && !($('settings') as HTMLDialogElement).open) { event.preventDefault(); $('search').focus(); } if (event.key === 'Escape' && !($('settings') as HTMLDialogElement).open) $('workspace').classList.remove('reading'); });
+    document.addEventListener('keydown', event => { if (($('newspaper') as HTMLDialogElement).open) return; const typing = /INPUT|TEXTAREA|SELECT/.test((event.target as Element).tagName); if (event.key === '/' && !typing && !($('settings') as HTMLDialogElement).open) { event.preventDefault(); $('search').focus(); } if (event.key === 'Escape' && !($('settings') as HTMLDialogElement).open) $('workspace').classList.remove('reading'); });
     window.__nativeEvent = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { void refresh(false); }, 100); };
     await refresh(true);
   }
