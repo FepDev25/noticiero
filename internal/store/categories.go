@@ -112,7 +112,7 @@ func (d *DB) classify(article domain.Article) error {
 	if e := d.sql.Exec("DELETE FROM article_categories WHERE article_id=?", article.ID); e != nil {
 		return e
 	}
-	rows, e := d.sql.Query("SELECT a.category_id,a.rule,a.source_id,EXISTS(SELECT 1 FROM follow_assignments fa WHERE fa.source_id=a.source_id AND fa.category_id=a.category_id) FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
+	rows, e := d.sql.Query("SELECT a.category_id,a.rule,a.source_id,EXISTS(SELECT 1 FROM follow_assignments fa WHERE fa.source_id=a.source_id AND fa.category_id=a.category_id),EXISTS(SELECT 1 FROM follow_custom_rules fc WHERE fc.source_id=a.source_id AND fc.category_id=a.category_id) FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
 	if e != nil {
 		return e
 	}
@@ -121,21 +121,31 @@ func (d *DB) classify(article domain.Article) error {
 		if e != nil {
 			return e
 		}
-		if domain.MatchArticle(rule, article) {
-			role := roleByCategory[r[0]]
-			source := state.sources[domain.ID(r[2])]
-			if role != "" && (source.FollowScope == role || state.any[role] || r[3] == "1") && !state.active[role] && !(role == "mmos" && source.Discovery) {
-				continue
+		role := roleByCategory[r[0]]
+		source := state.sources[domain.ID(r[2])]
+		matchesCategory := domain.MatchArticle(rule, article)
+		discovery := role == "mmos" && source.Discovery && matchesCategory
+		include := matchesCategory
+		if role != "" && r[3] == "1" {
+			// Feature-owned assignments route follows; their defaults must not
+			// silently constrain the editable follow matcher a second time.
+			include = state.active[role] || discovery
+			if r[4] == "1" && !matchesCategory {
+				include = false
 			}
-			if role == "mmos" && source.Discovery {
-				if e = d.sql.Exec("INSERT OR IGNORE INTO article_discovery(article_id) VALUES(?)", article.ID); e != nil {
-					return e
-				}
-			}
-			if e = d.sql.Exec("INSERT OR IGNORE INTO article_categories(article_id,category_id) VALUES(?,?)", article.ID, r[0]); e != nil {
+		}
+		if !include {
+			continue
+		}
+		if discovery {
+			if e = d.sql.Exec("INSERT OR IGNORE INTO article_discovery(article_id) VALUES(?)", article.ID); e != nil {
 				return e
 			}
 		}
+		if e = d.sql.Exec("INSERT OR IGNORE INTO article_categories(article_id,category_id) VALUES(?,?)", article.ID, r[0]); e != nil {
+			return e
+		}
+
 	}
 	return nil
 }
@@ -159,7 +169,10 @@ func (d *DB) SetAssignment(ctx context.Context, a domain.Assignment) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.tx(ctx, func() error {
-		if e := d.sql.Exec("INSERT OR REPLACE INTO assignments(source_id,category_id,rule) VALUES(?,?,?)", a.SourceID, a.CategoryID, encode(a.Rule)); e != nil {
+		if e := d.sql.Exec("INSERT INTO assignments(source_id,category_id,rule) VALUES(?,?,?) ON CONFLICT(source_id,category_id) DO UPDATE SET rule=excluded.rule", a.SourceID, a.CategoryID, encode(a.Rule)); e != nil {
+			return e
+		}
+		if e := d.sql.Exec("INSERT OR IGNORE INTO follow_custom_rules(source_id,category_id) SELECT source_id,category_id FROM follow_assignments WHERE source_id=? AND category_id=?", a.SourceID, a.CategoryID); e != nil {
 			return e
 		}
 		return d.reclassify()

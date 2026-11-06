@@ -313,347 +313,77 @@
       {
         "sourceId": "games-clash",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-gw2",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-lol",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-wild",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-tes",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-eso",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-everquest",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-everquest2",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-minecraft",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-aoe2",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-ff",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-ff14",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-cuphead",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "games-dls",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "mmos-gw3",
         "categoryId": "mmos",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       },
       {
         "sourceId": "mmos-new",
@@ -670,7 +400,13 @@
             "magnificent merch",
             "redeem code",
             "skin trailer",
-            "rumor:"
+            "rumor:",
+            "ios exclusive",
+            "ios-only",
+            "ios only",
+            "only on ios",
+            "iphone only",
+            "ipad only"
           ],
           "excludeTopics": [
             "Streams",
@@ -681,8 +417,8 @@
             "massively multiplayer"
           ],
           "topics": [
-            "MMO",
             "MMORPG",
+            "MMO",
             "Mobile MMORPG"
           ],
           "excludePaths": []
@@ -706,23 +442,24 @@
             "magnificent merch",
             "redeem code",
             "skin trailer",
-            "rumor:"
+            "rumor:",
+            "only on ios",
+            "iphone only",
+            "ipad only"
           ],
           "excludeTopics": [
             "Streams",
             "Opinion"
           ],
           "terms": [
-            "new mmorpg",
-            "announc",
-            "launch",
-            "release date",
-            "pre-registration",
-            "closed beta",
-            "open beta",
-            "early access"
+            "mmorpg",
+            "massively multiplayer"
           ],
-          "topics": [],
+          "topics": [
+            "MMORPG",
+            "MMO",
+            "Mobile MMORPG"
+          ],
           "excludePaths": []
         }
       },
@@ -741,7 +478,13 @@
             "magnificent merch",
             "redeem code",
             "skin trailer",
-            "rumor:"
+            "rumor:",
+            "ios exclusive",
+            "ios-only",
+            "ios only",
+            "only on ios",
+            "iphone only",
+            "ipad only"
           ],
           "excludeTopics": [
             "Streams",
@@ -752,8 +495,8 @@
             "massively multiplayer"
           ],
           "topics": [
-            "MMO",
             "MMORPG",
+            "MMO",
             "Mobile MMORPG"
           ],
           "excludePaths": []
@@ -762,25 +505,7 @@
       {
         "sourceId": "games-shared",
         "categoryId": "games",
-        "rule": {
-          "excludeTerms": [
-            "The Stream Team",
-            "The Daily Grind",
-            "One Shots:",
-            "MMO Jukebox",
-            "redeem codes",
-            "merchandise",
-            "sale news",
-            "magnificent merch",
-            "redeem code",
-            "skin trailer",
-            "rumor:"
-          ],
-          "excludeTopics": [
-            "Streams",
-            "Opinion"
-          ]
-        }
+        "rule": {}
       }
     ],
     "follows": [

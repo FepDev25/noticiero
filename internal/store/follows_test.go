@@ -23,6 +23,9 @@ func TestFollowsFilterBeforePaginationAndPreserveSharedNewsAndSaved(t *testing.T
 	if err = db.sql.Exec("INSERT INTO feature_categories(role,category_id) VALUES('games','ecuador')"); err != nil {
 		t.Fatal(err)
 	}
+	if err = db.sql.Exec("INSERT INTO follow_assignments(source_id,category_id) VALUES(?,?)", s.ID, "ecuador"); err != nil {
+		t.Fatal(err)
+	}
 	a := domain.Follow{ID: "gw2", Name: "Guild Wars 2", Scope: "games", Enabled: true, Matchers: []domain.FollowMatcher{{SourceID: s.ID, Rule: domain.Rule{Terms: []string{"guild wars 2"}}}}}
 	b := domain.Follow{ID: "wild", Name: "Wild Rift", Scope: "games", Enabled: true, Matchers: []domain.FollowMatcher{{SourceID: s.ID, Rule: domain.Rule{Terms: []string{"wild rift"}}}}}
 	for _, f := range []domain.Follow{a, b} {
