@@ -9,6 +9,12 @@ import (
 )
 
 type SiteRecipe struct {
+	CardClass       string   `json:"cardClass,omitempty"`
+	Mode            string   `json:"mode,omitempty"`
+	ArticlePath     string   `json:"articlePath,omitempty"`
+	Limit           int      `json:"limit,omitempty"`
+	StoreAppID      string   `json:"storeAppId,omitempty"`
+	ExpectedTitle   string   `json:"expectedTitle,omitempty"`
 	ID              string   `json:"id"`
 	ListURL         string   `json:"listUrl"`
 	LinkSelector    string   `json:"linkSelector"`

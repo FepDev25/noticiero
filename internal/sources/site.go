@@ -8,15 +8,20 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
 type siteAdapter struct {
+	mu      sync.Mutex
+	cache   map[string]cachedDocument
 	client  *http.Client
 	recipes []catalog.SiteRecipe
 }
 
-func NewSiteAdapter(c *http.Client, r []catalog.SiteRecipe) Adapter { return &siteAdapter{c, r} }
+func NewSiteAdapter(c *http.Client, r []catalog.SiteRecipe) Adapter {
+	return &siteAdapter{client: c, recipes: r, cache: map[string]cachedDocument{}}
+}
 func (a *siteAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Validators) (domain.FetchResult, error) {
 	out := domain.FetchResult{CheckedAt: time.Now().UTC()}
 	var recipe *catalog.SiteRecipe
@@ -29,6 +34,9 @@ func (a *siteAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 	}
 	if recipe == nil || !s.Verified {
 		return out, &FetchError{Code: "unverified_connector"}
+	}
+	if recipe.Mode != "" {
+		return a.fetchOfficial(ctx, s, v, *recipe)
 	}
 	b, val, n, e := Download(ctx, a.client, s.URL, v, 2<<20)
 	out.Validators = val

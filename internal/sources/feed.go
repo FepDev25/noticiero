@@ -1,9 +1,11 @@
 package sources
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"encoding/xml"
+	"golang.org/x/net/html/charset"
 	"html"
 	"mi-noticiero/internal/domain"
 	"net/http"
@@ -105,7 +107,9 @@ func (a *feedAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 		}
 	} else {
 		var f feedXML
-		if err = xml.Unmarshal(b, &f); err != nil {
+		decoder := xml.NewDecoder(bytes.NewReader(b))
+		decoder.CharsetReader = charset.NewReaderLabel
+		if err = decoder.Decode(&f); err != nil {
 			return result, &FetchError{Code: "invalid_feed", Err: err}
 		}
 		var items []item
