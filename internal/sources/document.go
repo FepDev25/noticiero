@@ -206,6 +206,12 @@ func ReadDocument(raw []byte, baseURL string) (domain.Article, error) {
 		walkNodes(root, func(n *html.Node) {
 			if n.Data == "h1" {
 				seenHeading = true
+				if out.PublishedAt == nil {
+					// FF portal puts its explicit calendar date before h1 in the same header.
+					if n.Parent != nil && n.Parent.Data == "header" {
+						out.PublishedAt, out.DatePrecision = contextDate(n)
+					}
+				}
 			}
 			if seenHeading && n.Data == "time" && out.PublishedAt == nil {
 				out.PublishedAt, out.DatePrecision = calendarDate(attribute(n, "datetime"))

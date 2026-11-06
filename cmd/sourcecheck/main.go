@@ -15,13 +15,17 @@ import (
 func main() {
 	input := flag.String("input", "catalog/sources.json", "Catálogo de entrada")
 	output := flag.String("output", "docs/validation/sources.json", "Informe JSON")
+	extra := flag.String("extra", "", "Catálogo adicional opcional")
 	flag.Parse()
-	if err := run(*input, *output); err != nil {
+	if err := runExtra(*input, *output, *extra); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 func run(input, output string) error {
+	return runExtra(input, output, "")
+}
+func runExtra(input, output, extra string) error {
 	b, e := os.ReadFile(input)
 	if e != nil {
 		return e
@@ -29,6 +33,15 @@ func run(input, output string) error {
 	c, e := catalog.Parse(b)
 	if e != nil {
 		return e
+	}
+	if extra != "" {
+		raw, err := os.ReadFile(extra)
+		if err != nil {
+			return err
+		}
+		if err = catalog.AddFeature(&c, raw); err != nil {
+			return err
+		}
 	}
 	client := sources.NewHTTPClient()
 	credentials, e := config.OpenCredentials(filepath.Join(os.TempDir(), "mi-noticiero-sourcecheck"))
@@ -38,7 +51,7 @@ func run(input, output string) error {
 	registry := sources.NewRegistry(client, credentials, c)
 	reports := []sources.ProbeReport{}
 	failed := false
-	for _, s := range c.Sources {
+	for _, s := range c.AllSources() {
 		if !s.Enabled {
 			continue
 		}

@@ -1,0 +1,300 @@
+[
+  {
+    "assignmentMatches": 6,
+    "count": 6,
+    "followMatches": {
+      "Clash Royale": 6
+    },
+    "latestEffectiveAt": "2026-10-27T00:00:00Z",
+    "responseSHA256": "b6ec438c7bb85218613a40f30a300d038bf1f510a47c91170e66483844392f53",
+    "sampleTitles": [
+      "New Season: King vs. King! × Clash Royale",
+      "Merge Tactics: Season 11 (November Changes) × Clash Royale",
+      "Merge Tactics: Season 11 Balance Changes × Clash Royale"
+    ],
+    "sourceId": "games-clash",
+    "url": "https://supercell.com/en/games/clashroyale/blog/"
+  },
+  {
+    "assignmentMatches": 10,
+    "count": 10,
+    "followMatches": {
+      "Guild Wars 2": 6
+    },
+    "latestEffectiveAt": "2026-11-03T18:00:07Z",
+    "responseSHA256": "fa17064efeea78bf95417af54f96f04d5c494d7e4e546f99b230976555da83f5",
+    "sampleTitles": [
+      "Announcing Guild Wars Afterlife—Prepurchase Available Now!",
+      "Living World Seasons Are Now Included with Guild Wars 2 Expansions",
+      "Shadow of the Mad King 2026 Is Now Live!"
+    ],
+    "sourceId": "games-gw2",
+    "url": "https://www.guildwars2.com/en/feed/"
+  },
+  {
+    "assignmentMatches": 6,
+    "count": 6,
+    "followMatches": {
+      "League of Legends": 6
+    },
+    "latestEffectiveAt": "2026-11-03T19:00:00Z",
+    "responseSHA256": "109daf467c03b4205bcb0674983b8d8e406265746a4249494a872877e5db55f0",
+    "sampleTitles": [
+      "League of Legends Patch 26.22 Notes",
+      "League of Legends Patch 26.21 Notes",
+      "League of Legends Patch 26.20 Notes"
+    ],
+    "sourceId": "games-lol",
+    "url": "https://www.leagueoflegends.com/en-us/news/game-updates/"
+  },
+  {
+    "assignmentMatches": 6,
+    "count": 6,
+    "followMatches": {
+      "Wild Rift": 6
+    },
+    "latestEffectiveAt": "2026-11-04T10:00:00Z",
+    "responseSHA256": "45e7dbe0b3553b89328222d846df5d4deedaed2f82cc68f4c293a18684ad4c13",
+    "sampleTitles": [
+      "Wild Rift Patch Notes 7.3e",
+      "Wild Rift Patch Notes 7.3d",
+      "Wild Rift Patch Notes 7.3c"
+    ],
+    "sourceId": "games-wild",
+    "url": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/"
+  },
+  {
+    "assignmentMatches": 6,
+    "count": 6,
+    "followMatches": {
+      "The Elder Scrolls": 6
+    },
+    "latestEffectiveAt": "2026-11-05T00:00:00Z",
+    "responseSHA256": "ffddb9e2f65ee9f15dbdbcf4bd60a910e97352f8db32039bbb8cdce0ef16be0f",
+    "sampleTitles": [
+      "Community Spotlight—Highlights from #TESOctober 2026",
+      "Golden Pursuits—Alik’r Awaits",
+      "Fill Your Craft Bag during the ESO Plus Free Trial"
+    ],
+    "sourceId": "games-tes",
+    "url": "https://elderscrolls.bethesda.net/en-US/news"
+  },
+  {
+    "assignmentMatches": 39,
+    "count": 50,
+    "followMatches": {
+      "The Elder Scrolls": 39
+    },
+    "latestEffectiveAt": "2026-11-04T15:30:41Z",
+    "responseSHA256": "a84f5fc8473ab23f6509f7e233671e6de74856b0d7dd43624faf4132483adabb",
+    "sampleTitles": [
+      "Elder Scrolls Online kicks off a new Golden Pursuits campaign to celebrate the reveal of Elder Scrolls VI: Sentinel",
+      "Elder Scrolls Online tests a buffed and improved Undaunted Celebration event",
+      "The MOP Up: World of Warcraft comes to… Sega Dreamcast?"
+    ],
+    "sourceId": "games-eso",
+    "url": "https://massivelyop.com/tag/elder-scrolls-online/feed/"
+  },
+  {
+    "assignmentMatches": 29,
+    "count": 50,
+    "followMatches": {
+      "EverQuest": 29
+    },
+    "latestEffectiveAt": "2026-10-30T18:00:00Z",
+    "responseSHA256": "01d33a3e4f629913d0e3c601595ff69d72620eb3bf2848af0334b71c0bba13bd",
+    "sampleTitles": [
+      "EverQuest Legends kicks off Trick or Treat with eleven petamorph wands through November 3rd",
+      "Massively OP Podcast Episode 585: BioWare dies, SWTOR lives on",
+      "EverQuest Legends offers Kerran disguises as reward for donations to Extra Life"
+    ],
+    "sourceId": "games-everquest",
+    "url": "https://massivelyop.com/tag/everquest/feed/"
+  },
+  {
+    "assignmentMatches": 39,
+    "count": 50,
+    "followMatches": {
+      "EverQuest": 39
+    },
+    "latestEffectiveAt": "2026-10-07T16:30:47Z",
+    "responseSHA256": "c465c270bf8674063bf2689bdba53da3619bd4bcd669f3eb62e2b03b34af3744",
+    "sampleTitles": [
+      "EverQuest II kicks off its annual prelude event, EverQuest kicks off beta testing for Favors of Fortune",
+      "Massively OP Podcast Episode 582: The year of MMO sequels is upon us",
+      "EverQuest II announces the Descent to Val’zyroth expansion arriving later this year"
+    ],
+    "sourceId": "games-everquest2",
+    "url": "https://massivelyop.com/tag/everquest-ii/feed/"
+  },
+  {
+    "assignmentMatches": 10,
+    "count": 10,
+    "followMatches": {
+      "Minecraft": 10
+    },
+    "latestEffectiveAt": "2026-11-05T17:32:14Z",
+    "responseSHA256": "d10c432781318495d74bea7b56ea1fb71844e2cda307650a6bcaf6ab6818ad64",
+    "sampleTitles": [
+      "Minecraft: Bedrock Edition 26.62 Hotfix Changelog",
+      "Minecraft: Bedrock Edition 26.60 Changelog",
+      "Minecraft: Bedrock Edition 26.52 Hotfix Changelog"
+    ],
+    "sourceId": "games-minecraft",
+    "url": "https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at\u0026sort_order=desc\u0026per_page=10"
+  },
+  {
+    "assignmentMatches": 10,
+    "count": 10,
+    "followMatches": {
+      "Age of Empires II": 10
+    },
+    "latestEffectiveAt": "2026-10-27T17:09:41Z",
+    "responseSHA256": "97b9921281bb0cf30f8b430f0df1a477356294e78a35d5e790be9fd7aa4ea420",
+    "sampleTitles": [
+      "Age of Empires II: Definitive Edition – Update 188329",
+      "Age of Empires II: Definitive Edition – Update 185872",
+      "The Viking Sagas Available Now For Age of Empires II: Definitive Edition!"
+    ],
+    "sourceId": "games-aoe2",
+    "url": "https://store.steampowered.com/feeds/news/app/813780/"
+  },
+  {
+    "assignmentMatches": 6,
+    "count": 6,
+    "followMatches": {
+      "Final Fantasy": 6
+    },
+    "latestEffectiveAt": "2027-04-08T00:00:00Z",
+    "responseSHA256": "ad60ce7bbcbc26d1a01abc4aea77092865d25bf43522f4a1b8220ffcfdbdf1b4",
+    "sampleTitles": [
+      "FINAL FANTASY Sale News! [Updated 11/4]",
+      "FINAL FANTASY RESONANCE Now Available on All Major Platforms",
+      "Free Demo for FINAL FANTASY RESONANCE Now Available"
+    ],
+    "sourceId": "games-ff",
+    "url": "https://eu.finalfantasy.com/en-gb/news/"
+  },
+  {
+    "assignmentMatches": 20,
+    "count": 20,
+    "followMatches": {
+      "Final Fantasy": 3
+    },
+    "latestEffectiveAt": "2026-11-06T07:40:00Z",
+    "responseSHA256": "6526a6b37f25b4d8d60bf283c7bfc4c9a2ba6855946117655f14e49e5a66f034",
+    "sampleTitles": [
+      "The Lodestone Maintenance(Nov. 9-10)",
+      "Ceremony of Eternal Bonding Reservation Restrictions",
+      "All Worlds Maintenance (Nov. 9-10)"
+    ],
+    "sourceId": "games-ff14",
+    "url": "https://na.finalfantasyxiv.com/lodestone/news/news.xml"
+  },
+  {
+    "assignmentMatches": 5,
+    "count": 6,
+    "followMatches": {
+      "Cuphead": 5
+    },
+    "latestEffectiveAt": "2026-11-06T18:29:29.541467322Z",
+    "responseSHA256": "dac2b9d2106af4bdcea775c92a89dd72a962bfc1c9e89efa4625acbfdfb8472a",
+    "sampleTitles": [
+      "Reports: More Mighty Cuphead Adventure Goodness Hits The Airwaves! - Studio MDHR",
+      "Special Bulletin: Two Major Cuphead Announcements! - Studio MDHR",
+      "Celebrate Mighty Cuphead Adventure with Magnificent Merch! - Studio MDHR"
+    ],
+    "sourceId": "games-cuphead",
+    "url": "https://studiomdhr.com/newsroom/"
+  },
+  {
+    "assignmentMatches": 1,
+    "count": 1,
+    "followMatches": {
+      "Dream League Soccer": 1
+    },
+    "latestEffectiveAt": "2026-09-14T00:00:00Z",
+    "responseSHA256": "702b0f485d4f53d08ce5d5df523d4191e8ac6a1a81a63d2578d36d11a12b7799",
+    "sampleTitles": [
+      "Actualización de Dream League Soccer 2026 (Android)"
+    ],
+    "sourceId": "games-dls",
+    "url": "https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7\u0026hl=en\u0026gl=EC"
+  },
+  {
+    "assignmentMatches": 27,
+    "count": 36,
+    "followMatches": {
+      "Guild Wars 3": 27
+    },
+    "latestEffectiveAt": "2026-10-16T23:00:18Z",
+    "responseSHA256": "c6edd3b73561d348c12ca2cfe0c9ff2b68973947fe135400f4abae3fc1f37668",
+    "sampleTitles": [
+      "Betawatch: Enshrouded launches as Guild Wars 3 starts sharing social hubs",
+      "Guild Wars 3 shares the background of its first ‘social hub,’ Warden’s Watch",
+      "Guild Wars 3 takes a lore-focused closer look at the Mavenwrights enemy faction"
+    ],
+    "sourceId": "mmos-gw3",
+    "url": "https://massivelyop.com/tag/guild-wars-3/feed/"
+  },
+  {
+    "assignmentMatches": 18,
+    "count": 50,
+    "followMatches": {},
+    "latestEffectiveAt": "2026-11-05T21:00:09Z",
+    "responseSHA256": "3c5a4bae965027fa9c6ad91832fa1954cefcc20e8b5b8fc3bf9eeb853d692eea",
+    "sampleTitles": [
+      "Honkai Nexus Anima is Hoyoverse’s multiplayer critter-catching gacha RPG headed for final closed beta",
+      "Fragmentary Order is an upcoming sci-fi PvPvE extraction shooter from Tarkov developer Nikita Buyanov",
+      "World of Warcraft Forever launches today, here’s an overview, some guidance, and release times"
+    ],
+    "sourceId": "mmos-new",
+    "url": "https://massivelyop.com/category/new-games/feed/"
+  },
+  {
+    "assignmentMatches": 5,
+    "count": 50,
+    "followMatches": {},
+    "latestEffectiveAt": "2026-10-24T00:55:20Z",
+    "responseSHA256": "f8226e91b480ed4c6af0b36ffda1abb11864bfb46742efa311108ab8bc943ca6",
+    "sampleTitles": [
+      "The Stream Team: Pup patrol and Priests in AdventureQuest 3D",
+      "AdventureQuest 3D releases a new cloth armor set and applies multiple class balance updates",
+      "MMO Jukebox Song of the Week: ‘Kimberly Battleon Song’ from AdventureQuest 3D"
+    ],
+    "sourceId": "mmos-mobile",
+    "url": "https://massivelyop.com/tag/mobile/feed/"
+  },
+  {
+    "assignmentMatches": 40,
+    "count": 50,
+    "followMatches": {
+      "Guild Wars 3": 7
+    },
+    "latestEffectiveAt": "2026-10-30T23:00:53Z",
+    "responseSHA256": "333fe717c3d705ce1ed947aa855f9288ec36e9a3a341333e6fe65c4abe389cd8",
+    "sampleTitles": [
+      "Betawatch: EVE Vanguard plans its persistent alpha as ArcheAge Chronicles ramps up for early access",
+      "Betawatch: ArcheAge Chronicles sets its early access plans and Vampir gets a release date",
+      "Betawatch: Enshrouded launches as Guild Wars 3 starts sharing social hubs"
+    ],
+    "sourceId": "mmos-beta",
+    "url": "https://massivelyop.com/tag/betawatch/feed/"
+  },
+  {
+    "assignmentMatches": 50,
+    "count": 50,
+    "followMatches": {
+      "The Elder Scrolls": 1
+    },
+    "latestEffectiveAt": "2026-11-06T13:07:14Z",
+    "responseSHA256": "964ba81766ef5b948478c5cdc99bbaeea36eeddb4028838dd34fbde115949da8",
+    "sampleTitles": [
+      "Roguefort is an open-world roguelike RPG where magic comes from cheesemaking",
+      "EXD - Extra Dimensional adds Steam Frame support with a big update",
+      "Star Trek: Infection gets official Steam Frame standalone support"
+    ],
+    "sourceId": "games-shared",
+    "url": "https://www.gamingonlinux.com/article_rss.php?newsonly"
+  }
+]

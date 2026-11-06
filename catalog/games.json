@@ -1,1 +1,1442 @@
-{"feature":{"version":"","categories":[],"sources":[],"assignments":[],"follows":[]},"recipes":[]}
+{
+  "feature": {
+    "version": "2026-11-06-games-v1",
+    "categories": [
+      {
+        "id": "games",
+        "name": "Juegos"
+      },
+      {
+        "id": "mmos",
+        "name": "MMOs"
+      }
+    ],
+    "sources": [
+      {
+        "id": "games-clash",
+        "name": "Clash Royale · Oficial",
+        "url": "https://supercell.com/en/games/clashroyale/blog/",
+        "kind": "site",
+        "publisherId": "games-clash",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-clash"
+      },
+      {
+        "id": "games-gw2",
+        "name": "Guild Wars 2 · Oficial",
+        "url": "https://www.guildwars2.com/en/feed/",
+        "kind": "feed",
+        "publisherId": "games-gw2",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-lol",
+        "name": "League of Legends · Actualizaciones",
+        "url": "https://www.leagueoflegends.com/en-us/news/game-updates/",
+        "kind": "site",
+        "publisherId": "games-lol",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-lol"
+      },
+      {
+        "id": "games-wild",
+        "name": "Wild Rift · Actualizaciones",
+        "url": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/",
+        "kind": "site",
+        "publisherId": "games-wild",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-wild"
+      },
+      {
+        "id": "games-tes",
+        "name": "The Elder Scrolls · Oficial",
+        "url": "https://elderscrolls.bethesda.net/en-US/news",
+        "kind": "site",
+        "publisherId": "games-tes",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-tes"
+      },
+      {
+        "id": "games-eso",
+        "name": "MassivelyOP · ESO",
+        "url": "https://massivelyop.com/tag/elder-scrolls-online/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-everquest",
+        "name": "MassivelyOP · EverQuest",
+        "url": "https://massivelyop.com/tag/everquest/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-everquest2",
+        "name": "MassivelyOP · EverQuest II",
+        "url": "https://massivelyop.com/tag/everquest-ii/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-minecraft",
+        "name": "Minecraft · Versiones estables oficiales",
+        "url": "https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at&sort_order=desc&per_page=10",
+        "kind": "site",
+        "publisherId": "games-minecraft",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-minecraft"
+      },
+      {
+        "id": "games-aoe2",
+        "name": "Age of Empires II DE · Steam",
+        "url": "https://store.steampowered.com/feeds/news/app/813780/",
+        "kind": "feed",
+        "publisherId": "games-aoe2",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-ff",
+        "name": "Final Fantasy · Portal oficial",
+        "url": "https://eu.finalfantasy.com/en-gb/news/",
+        "kind": "site",
+        "publisherId": "games-ff",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-ff"
+      },
+      {
+        "id": "games-ff14",
+        "name": "Final Fantasy XIV · Lodestone",
+        "url": "https://na.finalfantasyxiv.com/lodestone/news/news.xml",
+        "kind": "feed",
+        "publisherId": "games-ff14",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "games-cuphead",
+        "name": "Cuphead · Studio MDHR",
+        "url": "https://studiomdhr.com/newsroom/",
+        "kind": "site",
+        "publisherId": "games-cuphead",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Portal oficial comprobado el 2026-11-06. No publica fechas en estas páginas: se muestra fecha de detección, no de publicación.",
+        "recipeId": "games-cuphead"
+      },
+      {
+        "id": "games-dls",
+        "name": "Dream League Soccer · Notas Android",
+        "url": "https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7&hl=en&gl=EC",
+        "kind": "site",
+        "publisherId": "games-dls",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "recipeId": "games-dls"
+      },
+      {
+        "id": "mmos-gw3",
+        "name": "Guild Wars 3 · MassivelyOP",
+        "url": "https://massivelyop.com/tag/guild-wars-3/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "mmos"
+        ],
+        "followScope": "mmos",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      },
+      {
+        "id": "mmos-new",
+        "name": "MassivelyOP · Nuevos MMOs",
+        "url": "https://massivelyop.com/category/new-games/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "mmos"
+        ],
+        "followScope": "mmos",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "discovery": true
+      },
+      {
+        "id": "mmos-mobile",
+        "name": "MassivelyOP · MMOs móviles",
+        "url": "https://massivelyop.com/tag/mobile/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "mmos"
+        ],
+        "followScope": "mmos",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "discovery": true
+      },
+      {
+        "id": "mmos-beta",
+        "name": "MassivelyOP · Beta Watch",
+        "url": "https://massivelyop.com/tag/betawatch/feed/",
+        "kind": "feed",
+        "publisherId": "massivelyop",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "mmos"
+        ],
+        "followScope": "mmos",
+        "note": "Respuesta pública comprobada el 2026-11-06.",
+        "discovery": true
+      },
+      {
+        "id": "games-shared",
+        "name": "GamingOnLinux · Juegos seguidos",
+        "url": "https://www.gamingonlinux.com/article_rss.php?newsonly",
+        "kind": "feed",
+        "publisherId": "gamingonlinux",
+        "language": "en",
+        "enabled": true,
+        "verified": true,
+        "categories": [
+          "games"
+        ],
+        "followScope": "games",
+        "note": "Respuesta pública comprobada el 2026-11-06."
+      }
+    ],
+    "assignments": [
+      {
+        "sourceId": "games-clash",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-gw2",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-lol",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-wild",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-tes",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-eso",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-everquest",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-everquest2",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-minecraft",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-aoe2",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-ff",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-ff14",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-cuphead",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "games-dls",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "mmos-gw3",
+        "categoryId": "mmos",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      },
+      {
+        "sourceId": "mmos-new",
+        "categoryId": "mmos",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ],
+          "terms": [
+            "mmorpg",
+            "massively multiplayer"
+          ],
+          "topics": [
+            "MMO",
+            "MMORPG",
+            "Mobile MMORPG"
+          ],
+          "excludePaths": []
+        }
+      },
+      {
+        "sourceId": "mmos-mobile",
+        "categoryId": "mmos",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise",
+            "ios exclusive",
+            "ios-only",
+            "ios only"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ],
+          "terms": [
+            "new mmorpg",
+            "announc",
+            "launch",
+            "release date",
+            "pre-registration",
+            "closed beta",
+            "open beta",
+            "early access"
+          ],
+          "topics": [],
+          "excludePaths": []
+        }
+      },
+      {
+        "sourceId": "mmos-beta",
+        "categoryId": "mmos",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ],
+          "terms": [
+            "mmorpg",
+            "massively multiplayer"
+          ],
+          "topics": [
+            "MMO",
+            "MMORPG",
+            "Mobile MMORPG"
+          ],
+          "excludePaths": []
+        }
+      },
+      {
+        "sourceId": "games-shared",
+        "categoryId": "games",
+        "rule": {
+          "excludeTerms": [
+            "The Stream Team",
+            "The Daily Grind",
+            "One Shots:",
+            "MMO Jukebox",
+            "redeem codes",
+            "merchandise"
+          ],
+          "excludeTopics": [
+            "Streams",
+            "Opinion"
+          ]
+        }
+      }
+    ],
+    "follows": [
+      {
+        "id": "clash-royale",
+        "name": "Clash Royale",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "Android"
+        ],
+        "officialUrl": "https://supercell.com/en/games/clashroyale/",
+        "matchers": [
+          {
+            "sourceId": "games-clash",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "clash royale"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "guild-wars-2",
+        "name": "Guild Wars 2",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.guildwars2.com/",
+        "matchers": [
+          {
+            "sourceId": "games-gw2",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion",
+                "Gem Store"
+              ],
+              "terms": [
+                "guild wars 2",
+                "living world",
+                "world vs. world",
+                "mad king",
+                "wvw"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "guild wars 2"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "league-of-legends",
+        "name": "League of Legends",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.leagueoflegends.com/",
+        "matchers": [
+          {
+            "sourceId": "games-lol",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise",
+                "wild rift"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "league of legends"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "wild-rift",
+        "name": "Wild Rift",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "Android"
+        ],
+        "officialUrl": "https://wildrift.leagueoflegends.com/",
+        "matchers": [
+          {
+            "sourceId": "games-wild",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "wild rift"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "elder-scrolls",
+        "name": "The Elder Scrolls",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://elderscrolls.bethesda.net/",
+        "matchers": [
+          {
+            "sourceId": "games-tes",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-eso",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "elder scrolls",
+                "skyrim",
+                "morrowind",
+                "oblivion",
+                "daggerfall"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "everquest",
+        "name": "EverQuest",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.everquest.com/",
+        "matchers": [
+          {
+            "sourceId": "games-everquest",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-everquest2",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "everquest"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "minecraft",
+        "name": "Minecraft",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.minecraft.net/",
+        "matchers": [
+          {
+            "sourceId": "games-minecraft",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "minecraft"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "age-of-empires-2",
+        "name": "Age of Empires II",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.ageofempires.com/",
+        "matchers": [
+          {
+            "sourceId": "games-aoe2",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "age of empires ii",
+                "age of empires 2"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "final-fantasy",
+        "name": "Final Fantasy",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.finalfantasy.com/",
+        "matchers": [
+          {
+            "sourceId": "games-ff",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-ff14",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Maintenance",
+                "Notices"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "final fantasy",
+                "ffxiv",
+                "ffxi"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "cuphead",
+        "name": "Cuphead",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://studiomdhr.com/",
+        "matchers": [
+          {
+            "sourceId": "games-cuphead",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "cuphead"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "dream-league-soccer",
+        "name": "Dream League Soccer",
+        "scope": "games",
+        "enabled": true,
+        "platforms": [
+          "Android"
+        ],
+        "officialUrl": "https://www.ftgames.com/",
+        "matchers": [
+          {
+            "sourceId": "games-dls",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "games-shared",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ],
+              "terms": [
+                "dream league soccer"
+              ]
+            }
+          }
+        ],
+        "coverage": "Cobertura parcial: notas de actualización del desarrollador en Google Play para Android. No incluye todas las noticias del juego."
+      },
+      {
+        "id": "guild-wars-3",
+        "name": "Guild Wars 3",
+        "scope": "mmos",
+        "enabled": true,
+        "platforms": [
+          "PC"
+        ],
+        "officialUrl": "https://www.guildwars3.com/",
+        "matchers": [
+          {
+            "sourceId": "mmos-gw3",
+            "rule": {
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind",
+                "One Shots:",
+                "MMO Jukebox",
+                "redeem codes",
+                "merchandise"
+              ],
+              "excludeTopics": [
+                "Streams",
+                "Opinion"
+              ]
+            }
+          },
+          {
+            "sourceId": "mmos-new",
+            "rule": {
+              "terms": [
+                "guild wars 3"
+              ],
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind"
+              ]
+            }
+          },
+          {
+            "sourceId": "mmos-beta",
+            "rule": {
+              "terms": [
+                "guild wars 3"
+              ],
+              "excludeTerms": [
+                "The Stream Team",
+                "The Daily Grind"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "games-clash",
+      "listUrl": "https://supercell.com/en/games/clashroyale/blog/",
+      "mode": "news-index",
+      "articlePath": "^/en/games/clashroyale/blog/[^/]+/[^/]+/?$",
+      "domains": [
+        "supercell.com"
+      ],
+      "limit": 6
+    },
+    {
+      "id": "games-lol",
+      "listUrl": "https://www.leagueoflegends.com/en-us/news/game-updates/",
+      "mode": "news-index",
+      "articlePath": "^/en-us/news/game-updates/[^/]+/?$",
+      "domains": [
+        "www.leagueoflegends.com"
+      ],
+      "limit": 6
+    },
+    {
+      "id": "games-wild",
+      "listUrl": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/",
+      "mode": "news-index",
+      "articlePath": "^/en-us/news/game-updates/[^/]+/?$",
+      "domains": [
+        "wildrift.leagueoflegends.com"
+      ],
+      "limit": 6
+    },
+    {
+      "id": "games-tes",
+      "listUrl": "https://elderscrolls.bethesda.net/en-US/news",
+      "mode": "news-index",
+      "articlePath": "^/en(?:-us|-US)/(?:news/post/|article/).+",
+      "domains": [
+        "elderscrolls.bethesda.net",
+        "elderscrollsonline.com",
+        "www.elderscrollsonline.com",
+        "bethesda.net",
+        "www.bethesda.net"
+      ],
+      "limit": 6
+    },
+    {
+      "id": "games-minecraft",
+      "listUrl": "https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at&sort_order=desc&per_page=10",
+      "mode": "helpcenter",
+      "articlePath": "^/hc/en-us/articles/",
+      "domains": [
+        "feedback.minecraft.net"
+      ],
+      "limit": 10
+    },
+    {
+      "id": "games-ff",
+      "listUrl": "https://eu.finalfantasy.com/en-gb/news/",
+      "mode": "news-index",
+      "articlePath": "^/(?:en-gb/)?news/[0-9]+/?$",
+      "domains": [
+        "eu.finalfantasy.com"
+      ],
+      "limit": 6
+    },
+    {
+      "id": "games-cuphead",
+      "listUrl": "https://studiomdhr.com/newsroom/",
+      "mode": "news-index",
+      "articlePath": "^/[a-z0-9-]+/$",
+      "domains": [
+        "studiomdhr.com",
+        "www.studiomdhr.com"
+      ],
+      "limit": 6,
+      "cardClass": "wp-block-post"
+    },
+    {
+      "id": "games-dls",
+      "listUrl": "https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7&hl=en&gl=EC",
+      "mode": "google-play",
+      "storeAppId": "com.firsttouchgames.dls7",
+      "expectedTitle": "Dream League Soccer",
+      "domains": [
+        "play.google.com"
+      ]
+    }
+  ]
+}

@@ -155,3 +155,10 @@ func TestOfficialIndexKeepsPublicDatedLinkWhenArticleIsGated(t *testing.T) {
 		t.Fatalf("public link lost or gate treated as article: %+v %v", r, err)
 	}
 }
+
+func TestPublisherHeaderDateBeforeHeadline(t *testing.T) {
+	a, e := ReadDocument([]byte(`<header><ul><li class="date">2026.10.26</li></ul><h1>FINAL FANTASY RESONANCE Now Available</h1></header><article><p>Release information.</p></article>`), "https://eu.finalfantasy.com/en-gb/news/2001041/")
+	if e != nil || a.PublishedAt == nil || a.PublishedAt.Format("2006-01-02") != "2026-10-26" || a.DatePrecision != "day" {
+		t.Fatalf("%+v %v", a, e)
+	}
+}

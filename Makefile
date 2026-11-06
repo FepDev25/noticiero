@@ -26,7 +26,7 @@ desktop-dev: desktop-build
 	./dist/mi-noticiero
 
 probe-sources:
-	$(GO) run ./cmd/sourcecheck --input catalog/sources.json --output docs/validation/sources.json
+	$(GO) run ./cmd/sourcecheck --input catalog/sources.json --extra catalog/games.json --output docs/validation/sources-with-games.json
 
 test-e2e: frontend/dist/app.js
 	node frontend/tests/browser-check.cjs
