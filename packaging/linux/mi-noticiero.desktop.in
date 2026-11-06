@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mi Noticiero
+Comment=Noticias de Ecuador, el mundo y tus intereses
+Exec=@EXEC@
+Icon=mi-noticiero
+Terminal=false
+Categories=Network;News;
+StartupNotify=true
+StartupWMClass=local.mi_noticiero
