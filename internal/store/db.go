@@ -20,6 +20,9 @@ var followSchema string
 //go:embed migrations/003_subsections.sql
 var subsectionSchema string
 
+//go:embed migrations/004_translation.sql
+var translationSchema string
+
 type DB struct {
 	mu  sync.Mutex
 	sql *sqlite.Conn
@@ -33,7 +36,7 @@ func Open(path string) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = c.Script(schema + "\n" + followSchema + "\n" + subsectionSchema); err != nil {
+	if err = c.Script(schema + "\n" + followSchema + "\n" + subsectionSchema + "\n" + translationSchema); err != nil {
 		c.Close()
 		return nil, err
 	}

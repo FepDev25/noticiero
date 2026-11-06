@@ -42,7 +42,7 @@ func (c *Credentials) Get(ref string) (string, error) {
 func (c *Credentials) Set(ref, value string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if ref != "guardian" {
+	if ref != "guardian" && ref != "google-translate" {
 		return errors.New("proveedor de credencial no admitido")
 	}
 	next := map[string]string{}
