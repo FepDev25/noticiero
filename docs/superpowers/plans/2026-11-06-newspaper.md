@@ -65,6 +65,8 @@
 - [ ] Verificar flujo abrir → seleccionar → crear → paginar → leer → color/tamaño/traducir → conservar → cerrar → reabrir; imágenes y texto sin red.
 - [x] Ejecutar `make check test desktop-build`, self-check de perfil aislado y comprobación de instalación en staging.
 - [x] Revisar el cambio completo con un revisor fresco; corregir hallazgos importantes con regresiones.
-- [ ] Integrar los commits en la rama principal y entregar binario, instrucciones y límites comprobados.
+- [x] Integrar los commits en la rama principal y entregar binario, instrucciones y límites comprobados.
 
 **Limitación de validación:** el flujo gráfico no pudo ejecutarse: Browser sin conexión, Chromium bloqueado por `setsockopt EPERM` y GTK sin sesión gráfica. La suite de navegador queda preparada; no se marca ese paso como comprobado.
+
+**Entrega:** commits integrados por fast-forward en `main`; `make check test desktop-build` y self-check de perfil aislado repetidos correctamente desde la raíz. Binario listo en `dist/mi-noticiero`; actualización de la instalación del usuario mediante `make install-user`.
