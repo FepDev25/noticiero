@@ -44,10 +44,10 @@ type item struct {
 type feedXML struct {
 	XMLName xml.Name
 	Channel *struct {
-		Items       []item `xml:"item"`
-		Title       string `xml:"title"`
-		Link        string `xml:"link"`
-		Description string `xml:"description"`
+		Items       []item   `xml:"item"`
+		Title       string   `xml:"title"`
+		Links       []string `xml:"link"`
+		Description string   `xml:"description"`
 	} `xml:"channel"`
 	Entries []item `xml:"entry"`
 	Items   []item `xml:"item"`
@@ -106,7 +106,7 @@ func (a *feedAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 		var items []item
 		switch strings.ToLower(f.XMLName.Local) {
 		case "rss":
-			if f.Channel == nil || (len(f.Channel.Items) == 0 && (strings.TrimSpace(f.Channel.Title) == "" || strings.TrimSpace(f.Channel.Link) == "" || strings.TrimSpace(f.Channel.Description) == "")) {
+			if f.Channel == nil || (len(f.Channel.Items) == 0 && (strings.TrimSpace(f.Channel.Title) == "" || first(f.Channel.Links...) == "" || strings.TrimSpace(f.Channel.Description) == "")) {
 				return result, &FetchError{Code: "invalid_feed"}
 			}
 			items = f.Channel.Items

@@ -94,3 +94,17 @@ func TestFeedRejectsMissingStructureButAcceptsEmptyChannel(t *testing.T) {
 		}
 	}
 }
+
+// El Universo includes both a website link and an Atom self link, even when empty.
+func TestEmptyRSSWithAtomSelfLinkIsValid(t *testing.T) {
+	for _, links := range []string{
+		`<link>https://example.com</link><atom:link href="https://example.com/feed" rel="self" type="application/rss+xml"/>`,
+		`<atom:link href="https://example.com/feed" rel="self" type="application/rss+xml"/><link>https://example.com</link>`,
+	} {
+		raw := `<rss xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>News</title>` + links + `<description>News feed</description></channel></rss>`
+		r, err := NewFeedAdapter(client(raw, 200)).Fetch(context.Background(), domain.Source{URL: "https://example.com/feed"}, domain.Validators{})
+		if err != nil || len(r.Entries) != 0 {
+			t.Fatalf("valid empty RSS rejected: entries=%d err=%v", len(r.Entries), err)
+		}
+	}
+}
