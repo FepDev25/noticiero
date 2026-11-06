@@ -1,0 +1,17 @@
+PRAGMA foreign_keys=ON;
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS schema_version(version INTEGER NOT NULL);
+INSERT INTO schema_version SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM schema_version);
+CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS categories(id TEXT PRIMARY KEY,name TEXT NOT NULL,rank INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS assignments(source_id TEXT REFERENCES sources(id),category_id TEXT REFERENCES categories(id) ON DELETE CASCADE,rule TEXT NOT NULL,PRIMARY KEY(source_id,category_id));
+CREATE TABLE IF NOT EXISTS articles(id TEXT PRIMARY KEY,publisher_id TEXT NOT NULL,url TEXT NOT NULL,data TEXT NOT NULL,seen TEXT NOT NULL,published TEXT NOT NULL,search_text TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS aliases(source_id TEXT NOT NULL,external_id TEXT NOT NULL,article_id TEXT REFERENCES articles(id) ON DELETE CASCADE,PRIMARY KEY(source_id,external_id));
+CREATE TABLE IF NOT EXISTS article_urls(publisher_id TEXT,url TEXT,article_id TEXT REFERENCES articles(id) ON DELETE CASCADE,PRIMARY KEY(publisher_id,url));
+CREATE TABLE IF NOT EXISTS article_sources(article_id TEXT REFERENCES articles(id) ON DELETE CASCADE,source_id TEXT REFERENCES sources(id),PRIMARY KEY(article_id,source_id));
+CREATE TABLE IF NOT EXISTS article_categories(article_id TEXT REFERENCES articles(id) ON DELETE CASCADE,category_id TEXT REFERENCES categories(id) ON DELETE CASCADE,PRIMARY KEY(article_id,category_id));
+CREATE TABLE IF NOT EXISTS saved(article_id TEXT PRIMARY KEY,data TEXT NOT NULL,search_text TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS source_state(source_id TEXT PRIMARY KEY,status TEXT NOT NULL,validators TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS articles_order ON articles(published DESC,id);
+CREATE INDEX IF NOT EXISTS article_source_lookup ON article_sources(source_id,article_id);

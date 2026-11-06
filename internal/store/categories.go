@@ -1,0 +1,151 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"mi-noticiero/internal/domain"
+	"strconv"
+	"strings"
+)
+
+func (d *DB) categories() ([]domain.Category, error) {
+	rows, e := d.sql.Query("SELECT id,name,rank FROM categories ORDER BY rank,id")
+	out := []domain.Category{}
+	for _, r := range rows {
+		n, _ := strconv.Atoi(r[2])
+		out = append(out, domain.Category{ID: domain.ID(r[0]), Name: r[1], Rank: n})
+	}
+	return out, e
+}
+func (d *DB) ListCategories(ctx context.Context) ([]domain.Category, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.categories()
+}
+func (d *DB) PutCategory(ctx context.Context, c domain.Category) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	c.Name = strings.TrimSpace(c.Name)
+	if c.Name == "" || len(c.Name) > 100 {
+		return errors.New("nombre de categoría inválido")
+	}
+	all, e := d.categories()
+	if e != nil {
+		return e
+	}
+	for _, other := range all {
+		if other.ID != c.ID && domain.Fold(other.Name) == domain.Fold(c.Name) {
+			return errors.New("ya existe una categoría con ese nombre")
+		}
+	}
+	return d.sql.Exec("INSERT INTO categories(id,name,rank) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,rank=excluded.rank", c.ID, c.Name, c.Rank)
+}
+func (d *DB) DeleteCategory(ctx context.Context, id domain.ID) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.sql.Exec("DELETE FROM categories WHERE id=?", id)
+}
+func (d *DB) sources() ([]domain.Source, error) {
+	rows, e := d.sql.Query("SELECT data FROM sources ORDER BY id")
+	out := []domain.Source{}
+	for _, r := range rows {
+		s, err := decode[domain.Source](r[0])
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, e
+}
+func (d *DB) ListSources(ctx context.Context) ([]domain.Source, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.sources()
+}
+func (d *DB) PutSource(ctx context.Context, s domain.Source) error {
+	if _, e := domain.CanonicalURL(s.URL); e != nil {
+		return e
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.tx(ctx, func() error {
+		if e := d.sql.Exec("INSERT INTO sources(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", s.ID, encode(s)); e != nil {
+			return e
+		}
+		return d.reclassify()
+	})
+}
+func (d *DB) assignments() ([]domain.Assignment, error) {
+	rows, e := d.sql.Query("SELECT source_id,category_id,rule FROM assignments")
+	out := []domain.Assignment{}
+	for _, r := range rows {
+		rule, err := decode[domain.Rule](r[2])
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, domain.Assignment{SourceID: domain.ID(r[0]), CategoryID: domain.ID(r[1]), Rule: rule})
+	}
+	return out, e
+}
+func (d *DB) ListAssignments(ctx context.Context) ([]domain.Assignment, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.assignments()
+}
+func (d *DB) classify(article domain.Article) error {
+	if e := d.sql.Exec("DELETE FROM article_categories WHERE article_id=?", article.ID); e != nil {
+		return e
+	}
+	rows, e := d.sql.Query("SELECT a.category_id,a.rule FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
+	if e != nil {
+		return e
+	}
+	for _, r := range rows {
+		rule, e := decode[domain.Rule](r[1])
+		if e != nil {
+			return e
+		}
+		if domain.Match(rule, article.Title, article.Excerpt) {
+			if e = d.sql.Exec("INSERT OR IGNORE INTO article_categories(article_id,category_id) VALUES(?,?)", article.ID, r[0]); e != nil {
+				return e
+			}
+		}
+	}
+	return nil
+}
+func (d *DB) reclassify() error {
+	rows, e := d.sql.Query("SELECT data FROM articles")
+	if e != nil {
+		return e
+	}
+	for _, r := range rows {
+		a, e := decode[domain.Article](r[0])
+		if e != nil {
+			return e
+		}
+		if e = d.classify(a); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+func (d *DB) SetAssignment(ctx context.Context, a domain.Assignment) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.tx(ctx, func() error {
+		if e := d.sql.Exec("INSERT OR REPLACE INTO assignments(source_id,category_id,rule) VALUES(?,?,?)", a.SourceID, a.CategoryID, encode(a.Rule)); e != nil {
+			return e
+		}
+		return d.reclassify()
+	})
+}
+func (d *DB) RemoveAssignment(ctx context.Context, sourceID, categoryID domain.ID) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.tx(ctx, func() error {
+		if e := d.sql.Exec("DELETE FROM assignments WHERE source_id=? AND category_id=?", sourceID, categoryID); e != nil {
+			return e
+		}
+		return d.reclassify()
+	})
+}
