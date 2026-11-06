@@ -71,14 +71,5 @@ func PlainText(s string) string {
 	return strings.Join(strings.Fields(b.String()), " ")
 }
 func Match(rule Rule, title, excerpt string) bool {
-	if len(rule.Terms) == 0 {
-		return true
-	}
-	s := Fold(title + " " + excerpt)
-	for _, term := range rule.Terms {
-		if v := strings.TrimSpace(Fold(term)); v != "" && strings.Contains(s, v) {
-			return true
-		}
-	}
-	return false
+	return MatchArticle(rule, Article{Title: title, Excerpt: excerpt})
 }

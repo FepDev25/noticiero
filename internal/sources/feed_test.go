@@ -108,3 +108,21 @@ func TestEmptyRSSWithAtomSelfLinkIsValid(t *testing.T) {
 		}
 	}
 }
+
+func TestFeedPreservesPublisherTopics(t *testing.T) {
+	for name, raw := range map[string]string{
+		"rss":  `<rss><channel><item><title>A</title><link>https://example.com/a</link><category>Manga</category><category>Anime</category><category> </category></item></channel></rss>`,
+		"atom": `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>A</title><link href="https://example.com/a"/><category term="Manga"/><category term="Anime"/></entry></feed>`,
+		"json": `{"version":"https://jsonfeed.org/version/1.1","items":[{"id":"a","url":"https://example.com/a","title":"A","tags":["Manga","Anime",""]}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, err := NewFeedAdapter(client(raw, 200)).Fetch(context.Background(), domain.Source{URL: "https://example.com/feed"}, domain.Validators{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(r.Entries) != 1 || len(r.Entries[0].Article.Topics) != 2 || r.Entries[0].Article.Topics[0] != "Manga" {
+				t.Fatalf("publisher tags lost: %+v", r)
+			}
+		})
+	}
+}

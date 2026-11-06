@@ -15,7 +15,12 @@ type Category struct {
 	Rank int    `json:"rank"`
 }
 type Rule struct {
-	Terms []string `json:"terms"`
+	Terms         []string `json:"terms"`
+	Topics        []string `json:"topics,omitempty"`
+	Paths         []string `json:"paths,omitempty"`
+	ExcludeTerms  []string `json:"excludeTerms,omitempty"`
+	ExcludeTopics []string `json:"excludeTopics,omitempty"`
+	ExcludePaths  []string `json:"excludePaths,omitempty"`
 }
 type Assignment struct {
 	SourceID   ID   `json:"sourceId"`
@@ -41,6 +46,7 @@ type Article struct {
 	ID          ID          `json:"id"`
 	PublisherID ID          `json:"publisherId"`
 	Title       string      `json:"title"`
+	Topics      []string    `json:"topics,omitempty"`
 	URL         string      `json:"url"`
 	Excerpt     string      `json:"excerpt"`
 	BodyHTML    string      `json:"bodyHtml"`

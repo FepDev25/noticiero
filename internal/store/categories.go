@@ -109,7 +109,7 @@ func (d *DB) classify(article domain.Article) error {
 		if e != nil {
 			return e
 		}
-		if domain.Match(rule, article.Title, article.Excerpt) {
+		if domain.MatchArticle(rule, article) {
 			if e = d.sql.Exec("INSERT OR IGNORE INTO article_categories(article_id,category_id) VALUES(?,?)", article.ID, r[0]); e != nil {
 				return e
 			}

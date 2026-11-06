@@ -21,6 +21,10 @@ type rich struct {
 	Type  string `xml:"type,attr"`
 }
 type item struct {
+	Categories []struct {
+		Text string `xml:",chardata"`
+		Term string `xml:"term,attr"`
+	} `xml:"category"`
 	ID   string `xml:"id"`
 	GUID struct {
 		Text      string `xml:",chardata"`
@@ -85,18 +89,19 @@ func (a *feedAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 			Version string `json:"version"`
 			Items   []struct {
 				ID, URL, Title string
-				ContentHTML    string `json:"content_html"`
-				ContentText    string `json:"content_text"`
-				Summary        string `json:"summary"`
-				DatePublished  string `json:"date_published"`
-				DateModified   string `json:"date_modified"`
+				Tags           []string `json:"tags"`
+				ContentHTML    string   `json:"content_html"`
+				ContentText    string   `json:"content_text"`
+				Summary        string   `json:"summary"`
+				DatePublished  string   `json:"date_published"`
+				DateModified   string   `json:"date_modified"`
 			} `json:"items"`
 		}
 		if err = json.Unmarshal(b, &f); err != nil || (f.Version != "https://jsonfeed.org/version/1" && f.Version != "https://jsonfeed.org/version/1.1") || f.Items == nil {
 			return result, &FetchError{Code: "invalid_feed", Err: err}
 		}
 		for _, i := range f.Items {
-			entries = append(entries, domain.Entry{ExternalID: i.ID, Article: domain.Article{Title: i.Title, URL: i.URL, Excerpt: i.Summary, BodyHTML: first(i.ContentHTML, html.EscapeString(i.ContentText)), PublishedAt: date(i.DatePublished), ModifiedAt: date(i.DateModified)}})
+			entries = append(entries, domain.Entry{ExternalID: i.ID, Article: domain.Article{Title: i.Title, Topics: i.Tags, URL: i.URL, Excerpt: i.Summary, BodyHTML: first(i.ContentHTML, html.EscapeString(i.ContentText)), PublishedAt: date(i.DatePublished), ModifiedAt: date(i.DateModified)}})
 		}
 	} else {
 		var f feedXML
@@ -138,11 +143,15 @@ func (a *feedAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 					link = permalink
 				}
 			}
+			topics := []string{}
+			for _, category := range i.Categories {
+				topics = append(topics, first(category.Term, category.Text))
+			}
 			body := first(i.Encoded, i.Content.Text)
 			if i.Content.Type == "xhtml" {
 				body = i.Content.Inner
 			}
-			entries = append(entries, domain.Entry{ExternalID: first(i.GUID.Text, i.ID), Article: domain.Article{Title: i.Title, URL: link, Excerpt: first(i.Description, i.Summary), BodyHTML: body, PublishedAt: date(first(i.PubDate, i.Published, i.Date)), ModifiedAt: date(i.Updated)}})
+			entries = append(entries, domain.Entry{ExternalID: first(i.GUID.Text, i.ID), Article: domain.Article{Title: i.Title, Topics: topics, URL: link, Excerpt: first(i.Description, i.Summary), BodyHTML: body, PublishedAt: date(first(i.PubDate, i.Published, i.Date)), ModifiedAt: date(i.Updated)}})
 		}
 	}
 	for _, e := range entries {
@@ -157,6 +166,13 @@ func (a *feedAdapter) Fetch(ctx context.Context, s domain.Source, v domain.Valid
 		if e.Article.Title == "" {
 			continue
 		}
+		topics := []string{}
+		for _, v := range e.Article.Topics {
+			if v = strings.TrimSpace(domain.PlainText(v)); v != "" {
+				topics = append(topics, v)
+			}
+		}
+		e.Article.Topics = topics
 		e.Article.URL = u
 		e.Article.PublisherID = s.PublisherID
 		e.Article.Language = s.Language
