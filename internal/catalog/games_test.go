@@ -95,3 +95,37 @@ func TestGamesCatalogSeparatesRiotAndMarksAndroidCoverage(t *testing.T) {
 		t.Fatal("wrong mobile platform")
 	}
 }
+
+func TestGamesCatalogKeepsNewsAndRejectsRoutineNoise(t *testing.T) {
+	raw, _ := os.ReadFile("../../catalog/games.json")
+	var c Catalog
+	AddFeature(&c, raw)
+	cases := []struct {
+		follow, source, title string
+		topics                []string
+		want                  bool
+	}{
+		{"final-fantasy", "games-ff", "FINAL FANTASY Sale News!", nil, false},
+		{"final-fantasy", "games-ff14", "The Lodestone Maintenance", []string{"Maintenance"}, false},
+		{"final-fantasy", "games-ff14", "Patch 8.1 notes", []string{"Updates"}, true},
+		{"cuphead", "games-cuphead", "Celebrate Mighty Cuphead Adventure with Magnificent Merch!", nil, false},
+		{"clash-royale", "games-clash", "New season balance changes", nil, true},
+		{"guild-wars-2", "games-gw2", "Announcing Guild Wars Afterlife", nil, false},
+		{"elder-scrolls", "games-eso", "The Stream Team: an Elder Scrolls Online journey", nil, false},
+	}
+	for _, tt := range cases {
+		got := false
+		for _, f := range c.Feature.Follows {
+			if string(f.ID) == tt.follow {
+				for _, m := range f.Matchers {
+					if string(m.SourceID) == tt.source {
+						got = domain.MatchArticle(m.Rule, domain.Article{Title: tt.title, Topics: tt.topics})
+					}
+				}
+			}
+		}
+		if got != tt.want {
+			t.Errorf("%s: got %v want %v", tt.title, got, tt.want)
+		}
+	}
+}

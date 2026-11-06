@@ -80,10 +80,10 @@
     "url": "https://elderscrolls.bethesda.net/en-US/news"
   },
   {
-    "assignmentMatches": 39,
+    "assignmentMatches": 38,
     "count": 50,
     "followMatches": {
-      "The Elder Scrolls": 39
+      "The Elder Scrolls": 38
     },
     "latestEffectiveAt": "2026-11-04T15:30:41Z",
     "responseSHA256": "a84f5fc8473ab23f6509f7e233671e6de74856b0d7dd43624faf4132483adabb",
@@ -160,10 +160,10 @@
     "url": "https://store.steampowered.com/feeds/news/app/813780/"
   },
   {
-    "assignmentMatches": 6,
+    "assignmentMatches": 5,
     "count": 6,
     "followMatches": {
-      "Final Fantasy": 6
+      "Final Fantasy": 5
     },
     "latestEffectiveAt": "2027-04-08T00:00:00Z",
     "responseSHA256": "ad60ce7bbcbc26d1a01abc4aea77092865d25bf43522f4a1b8220ffcfdbdf1b4",
@@ -197,7 +197,7 @@
     "followMatches": {
       "Cuphead": 5
     },
-    "latestEffectiveAt": "2026-11-06T18:29:29.541467322Z",
+    "latestEffectiveAt": "2026-11-06T18:35:24.377860361Z",
     "responseSHA256": "dac2b9d2106af4bdcea775c92a89dd72a962bfc1c9e89efa4625acbfdfb8472a",
     "sampleTitles": [
       "Reports: More Mighty Cuphead Adventure Goodness Hits The Airwaves! - Studio MDHR",

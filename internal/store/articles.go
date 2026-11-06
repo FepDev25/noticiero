@@ -4,6 +4,7 @@ import (
 	"context"
 	"mi-noticiero/internal/domain"
 	"strconv"
+	"time"
 )
 
 func (d *DB) get(id domain.ID) (domain.Article, error) {
@@ -67,6 +68,19 @@ func (d *DB) Ingest(ctx context.Context, s domain.Source, r domain.FetchResult) 
 			} else {
 				a.ID = domain.NewID()
 			}
+			if a.ModifiedAt != nil && (status.LatestUpdatedAt == nil || a.ModifiedAt.After(*status.LatestUpdatedAt)) {
+				status.LatestUpdatedAt = a.ModifiedAt
+			}
+			if a.PublishedAt != nil && (status.LatestPublishedAt == nil || a.PublishedAt.After(*status.LatestPublishedAt)) {
+				status.LatestPublishedAt = a.PublishedAt
+			}
+			// Old publisher history must not re-enter the rolling cache after pruning.
+			// Keep source dates above, and permit enrichment of explicitly saved articles.
+			if domain.EffectiveTime(a).Before(r.CheckedAt.Add(-30 * 24 * time.Hour)) {
+				if _, err := d.one("SELECT article_id FROM saved WHERE article_id=?", a.ID); err != nil {
+					continue
+				}
+			}
 			if err = d.write(a, s.Name); err != nil {
 				return err
 			}
@@ -87,12 +101,7 @@ func (d *DB) Ingest(ctx context.Context, s domain.Source, r domain.FetchResult) 
 			if err = d.enrich(a); err != nil {
 				return err
 			}
-			if a.ModifiedAt != nil && (status.LatestUpdatedAt == nil || a.ModifiedAt.After(*status.LatestUpdatedAt)) {
-				status.LatestUpdatedAt = a.ModifiedAt
-			}
-			if a.PublishedAt != nil && (status.LatestPublishedAt == nil || a.PublishedAt.After(*status.LatestPublishedAt)) {
-				status.LatestPublishedAt = a.PublishedAt
-			}
+
 		}
 		return d.sql.Exec("INSERT INTO source_state(source_id,status,validators) VALUES(?,?,?) ON CONFLICT(source_id) DO UPDATE SET status=excluded.status,validators=excluded.validators", s.ID, encode(status), encode(r.Validators))
 	})

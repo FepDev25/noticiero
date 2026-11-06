@@ -57,17 +57,21 @@ make probe-sources
 make test-e2e
 ```
 
-La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ventana ni las fuentes en vivo. `probe-sources` consulta las fuentes activas y escribe `docs/validation/sources.json`; devuelve error si alguna falla. `test-e2e` necesita Playwright y un Chromium ejecutable; acepta las variables `PLAYWRIGHT_MODULE` y `CHROMIUM_EXECUTABLE`. Las pruebas de navegador usan datos de prueba y no sustituyen una prueba del host GTK/WebKit real.
+La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ventana ni las fuentes en vivo. `probe-sources` consulta las fuentes activas y escribe `docs/validation/sources-with-games.json`; devuelve error si alguna falla. `test-e2e` necesita Playwright y un Chromium ejecutable; acepta las variables `PLAYWRIGHT_MODULE` y `CHROMIUM_EXECUTABLE`. Las pruebas de navegador usan datos de prueba y no sustituyen una prueba del host GTK/WebKit real.
 
 ## Fuentes y estado de esta entrega
 
-El catálogo contiene 21 fuentes, 17 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
+El catálogo contiene 40 fuentes, 36 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
 
 `verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Guardian API y Bellingcat siguen sin validar en vivo. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
 
 La API de Guardian está desactivada inicialmente. Puedes consultar sus condiciones, obtener tu propia clave y guardarla desde **Personalizar → API opcional**. La app la almacena en configuración privada y no la devuelve a la interfaz. No contrata servicios ni genera resúmenes con LLM.
 
-Los conectores de sitios requieren una receta validada para el dominio. El motor existe, pero no se activó ninguna receta sin haber podido comprobar el sitio. No se promete extraer contenido de cualquier URL.
+Juegos reúne once seguimientos: Clash Royale, Guild Wars 2, LoL PC, Wild Rift, Elder Scrolls (incluye ESO), EverQuest I/II, Minecraft estable Java/Bedrock, AoE II DE, Final Fantasy (incluye XIV), Cuphead y Dream League Soccer. MMOs permite descubrir títulos y seguir proyectos, empezando por Guild Wars 3. Usa el selector de cada sección para filtrar antes de paginar. En **Personalizar → Seguimientos** puedes agregar, editar, desactivar o quitar perfiles y sus reglas por fuente. Agregar un nombre sin fuentes no busca medios nuevos automáticamente. Desactivar un perfil conserva sus guardadas y los otros juegos de fuentes compartidas.
+
+Las 19 fuentes nuevas se describen en [validación de Juegos/MMOs](docs/validation/games-sources.md). DLS cubre parcialmente notas del desarrollador para Android; Studio MDHR no expone fechas y sus noticias se identifican por detección. Las actualizaciones sin publicación se muestran como actualizadas. Los días informados sin hora conservan esa precisión. No se añaden emuladores, ports ni parches comunitarios.
+
+Los conectores de sitios requieren una receta validada para el dominio; esta entrega activa ocho sobre respuestas públicas comprobadas. No se promete extraer contenido de cualquier URL.
 
 **Verificación en tu escritorio:** las capturas proporcionadas por el usuario confirman que la ventana abre en GNOME, las categorías muestran noticias reales y funciona la lectura interna y la presentación de extractos. La sesión automatizada sigue sin acceso gráfico; el transporte HTTP Go tiene restricciones de red. La cobertura completa, frescura de todas las fuentes y los recorridos restantes se detallan en [aceptación](docs/validation/acceptance.md).
 

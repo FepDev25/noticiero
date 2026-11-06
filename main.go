@@ -70,7 +70,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		return json.NewEncoder(os.Stdout).Encode(map[string]any{"storage": "ok", "categories": len(state.Categories), "sources": len(state.Sources), "desktop": "not-tested", "liveSources": "not-tested"})
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{"storage": "ok", "categories": len(state.Categories), "sources": len(state.Sources), "follows": len(state.Follows), "desktop": "not-tested", "liveSources": "not-tested"})
 	}
 	document, _ := assets.ReadFile("frontend/index.html")
 	css, _ := assets.ReadFile("frontend/src/styles.css")
