@@ -1,0 +1,113 @@
+package domain
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"time"
+)
+
+type ID string
+type SourceKind string
+type ContentKind string
+type Category struct {
+	ID   ID     `json:"id"`
+	Name string `json:"name"`
+	Rank int    `json:"rank"`
+}
+type Rule struct {
+	Terms []string `json:"terms"`
+}
+type Assignment struct {
+	SourceID   ID   `json:"sourceId"`
+	CategoryID ID   `json:"categoryId"`
+	Rule       Rule `json:"rule"`
+}
+type Source struct {
+	ID            ID            `json:"id"`
+	PublisherID   ID            `json:"publisherId"`
+	Name          string        `json:"name"`
+	URL           string        `json:"url"`
+	Language      string        `json:"language"`
+	Kind          SourceKind    `json:"kind"`
+	Enabled       bool          `json:"enabled"`
+	MinInterval   time.Duration `json:"minInterval,omitempty"`
+	RecipeID      string        `json:"recipeId,omitempty"`
+	CredentialRef string        `json:"credentialRef,omitempty"`
+	Categories    []ID          `json:"categories,omitempty"`
+	Verified      bool          `json:"verified"`
+	Note          string        `json:"note,omitempty"`
+}
+type Article struct {
+	ID          ID          `json:"id"`
+	PublisherID ID          `json:"publisherId"`
+	Title       string      `json:"title"`
+	URL         string      `json:"url"`
+	Excerpt     string      `json:"excerpt"`
+	BodyHTML    string      `json:"bodyHtml"`
+	Language    string      `json:"language"`
+	PublishedAt *time.Time  `json:"publishedAt"`
+	ModifiedAt  *time.Time  `json:"modifiedAt"`
+	FirstSeenAt time.Time   `json:"firstSeenAt"`
+	ContentKind ContentKind `json:"contentKind"`
+}
+type Entry struct {
+	ExternalID string  `json:"externalId"`
+	Article    Article `json:"article"`
+}
+type Validators struct {
+	ETag         string `json:"etag"`
+	LastModified string `json:"lastModified"`
+}
+type FetchResult struct {
+	Entries     []Entry    `json:"entries"`
+	Validators  Validators `json:"validators"`
+	NotModified bool       `json:"notModified"`
+	CheckedAt   time.Time  `json:"checkedAt"`
+}
+type SourceStatus struct {
+	SourceID          ID         `json:"sourceId"`
+	LastAttemptAt     *time.Time `json:"lastAttemptAt"`
+	LastSuccessAt     *time.Time `json:"lastSuccessAt"`
+	LatestPublishedAt *time.Time `json:"latestPublishedAt"`
+	NextAttemptAt     *time.Time `json:"nextAttemptAt"`
+	ErrorCode         string     `json:"errorCode"`
+}
+type ListQuery struct {
+	CategoryID ID     `json:"categoryId"`
+	SavedOnly  bool   `json:"savedOnly"`
+	Search     string `json:"search"`
+	Cursor     string `json:"cursor"`
+	Limit      int    `json:"limit"`
+}
+type ArticleRow struct {
+	ID            ID          `json:"id"`
+	Title         string      `json:"title"`
+	URL           string      `json:"url"`
+	Excerpt       string      `json:"excerpt"`
+	Language      string      `json:"language"`
+	SourceName    string      `json:"sourceName"`
+	PublishedAt   *time.Time  `json:"publishedAt"`
+	FirstSeenAt   time.Time   `json:"firstSeenAt"`
+	CategoryIDs   []ID        `json:"categoryIds"`
+	CategoryNames []string    `json:"categoryNames"`
+	ContentKind   ContentKind `json:"contentKind"`
+	Saved         bool        `json:"saved"`
+}
+type ArticlePage struct {
+	Items      []ArticleRow `json:"items"`
+	NextCursor string       `json:"nextCursor"`
+}
+type SavedArticle struct {
+	Article       Article   `json:"article"`
+	SourceName    string    `json:"sourceName"`
+	CategoryNames []string  `json:"categoryNames"`
+	SavedAt       time.Time `json:"savedAt"`
+}
+
+func NewID() ID {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return ID(hex.EncodeToString(b[:]))
+}
