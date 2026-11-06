@@ -1,4 +1,8 @@
 namespace NewsState {
+  export function selectionRule(values: Pick<FormData, 'get'>): NewsRule {
+    const list = (name: string): string[] => String(values.get(name) || '').split(',').map(v => v.trim()).filter(Boolean);
+    return {terms: list('terms'), excludeTerms: list('excludeTerms'), topics: list('topics'), excludeTopics: list('excludeTopics'), paths: list('paths'), excludePaths: list('excludePaths')};
+  }
   export class Selection<T> {
     private generation = 0;
     current: T | null = null;

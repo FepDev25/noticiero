@@ -8,3 +8,8 @@ test('anOldFailureForTheSameArticleIsNotCurrent',()=>{const c=new (state().Selec
 test('keepsScrollAnchorWhenNewRowsAreInserted',()=>{assert.equal(state().scrollAfterInsert(400,30,150),520)});
 test('backgroundRefreshCannotConsumeNavigationIntent',()=>{const intent=new (state().RefreshIntent)();const navigation=intent.begin(true);const background=intent.begin(false);assert.equal(intent.consumeSelection(navigation),false);assert.equal(intent.consumeSelection(background),true);assert.equal(intent.consumeSelection(background),false)});
 test('restoresTheEquivalentFocusedControlAfterReplacement',()=>{const ns=state();let focused;const element=id=>({id:'',dataset:{action:'article',id},getAttribute:()=>'',focus(){focused=this}});const old=element('a');const root={elements:[old],contains(el){return this.elements.includes(el)},querySelectorAll(){return this.elements}};focused=old;const key=ns.captureFocus(root,old);const replacement=element('a');root.elements=[element('new'),replacement];assert.equal(ns.restoreFocus(root,key),true);assert.equal(focused,replacement)});
+test('selectionFormPreservesAllEditableFilterFields',()=>{
+ const data=new FormData();data.set('terms',' anime, manga, ');data.set('excludeTerms','quiz');data.set('topics','Anime, Manga');data.set('excludeTopics','Games');data.set('paths','/news/');data.set('excludePaths','/news/quizzes/');
+ const rule=JSON.parse(JSON.stringify(state().selectionRule(data)));
+ assert.deepEqual(rule,{terms:['anime','manga'],excludeTerms:['quiz'],topics:['Anime','Manga'],excludeTopics:['Games'],paths:['/news/'],excludePaths:['/news/quizzes/']});
+});

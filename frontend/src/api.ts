@@ -1,7 +1,8 @@
 interface NewsCategory { id: string; name: string; rank: number }
 interface NewsSource { id: string; name: string; url: string; enabled: boolean; kind: string; verified: boolean; note?: string; credentialRef?: string }
 interface NewsStatus { sourceId: string; lastAttemptAt: string | null; lastSuccessAt: string | null; latestPublishedAt: string | null; nextAttemptAt: string | null; errorCode: string }
-interface NewsAssignment { sourceId: string; categoryId: string; rule: { terms: string[] | null } }
+interface NewsRule { terms?: string[] | null; excludeTerms?: string[]; topics?: string[]; excludeTopics?: string[]; paths?: string[]; excludePaths?: string[] }
+interface NewsAssignment { sourceId: string; categoryId: string; rule: NewsRule }
 interface NewsBootstrap { categories: NewsCategory[]; sources: NewsSource[]; statuses: NewsStatus[]; assignments: NewsAssignment[]; revision: number; guardianConfigured: boolean }
 interface NewsRow { id: string; title: string; url: string; excerpt: string; sourceName: string; categoryIds: string[]; categoryNames: string[]; contentKind: 'body'|'excerpt'|'link'; publishedAt: string|null; firstSeenAt: string; saved: boolean }
 interface NewsArticle { id: string; title: string; url: string; excerpt: string; bodyHtml: string; publishedAt: string|null; firstSeenAt: string; contentKind: string; language: string }

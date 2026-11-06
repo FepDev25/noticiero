@@ -85,7 +85,7 @@ namespace NewsUI {
       const assigned = bootstrap.assignments.filter(a => !category || a.categoryId === category);
       const enabled = bootstrap.sources.filter(s => s.enabled && assigned.some(a => a.sourceId === s.id));
       const title = savedOnly ? 'Tu próxima lectura empieza aquí' : search ? 'No hay coincidencias' : !enabled.length ? 'Esta sección necesita fuentes' : 'Todavía no hay noticias disponibles';
-      const text = savedOnly ? 'Guarda una noticia desde cualquier sección. El texto disponible se conservará junto a su enlace.' : search ? 'Prueba otras palabras en esta sección.' : !enabled.length ? 'Agrega o activa fuentes desde Personalizar.' : 'La búsqueda es automática. Revisa el estado de las fuentes si no aparecen publicaciones.';
+      const text = savedOnly ? 'Guarda una noticia desde cualquier sección. El texto disponible se conservará junto a su enlace.' : search ? 'Prueba otras palabras en esta sección.' : !enabled.length ? 'Agrega o activa fuentes desde Personalizar.' : 'Las fuentes se consultan automáticamente. Puedes revisar su estado y los filtros en Personalizar.';
       $('news-items').innerHTML = `<div class="empty" tabindex="-1"><h3>${title}</h3><p>${text}</p>${!savedOnly && !search ? '<button class="secondary" data-action="settings">Ver fuentes</button>' : ''}</div>`;
     }
     $('more').hidden = !cursor;
@@ -153,12 +153,17 @@ namespace NewsUI {
   }
   function renderSources(): void {
     const focus = NewsState.captureFocus($('source-editor'), document.activeElement);
+    const expanded = new Set([...$('source-editor').querySelectorAll<HTMLDetailsElement>('details[open]')].map(el => el.closest<HTMLFormElement>('form')?.dataset.id));
     $('source-editor').innerHTML = bootstrap.sources.filter(s => filterMode !== 'enabled' || s.enabled).map(source => {
       const assignment = bootstrap.assignments.find(a => a.sourceId === source.id && a.categoryId === sourceCategory), status = bootstrap.statuses.find(s => s.sourceId === source.id);
       const statusText = status?.errorCode ? statusLabel(status.errorCode) : status?.lastSuccessAt ? `Consultada ${relative(status.lastSuccessAt)}${status.latestPublishedAt ? ' · última publicación: ' + relative(status.latestPublishedAt) : ''}` : 'Pendiente de primera comprobación';
-      return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(categoryName(sourceCategory))}</label>${assignment ? `<form class="source-rules" data-form="rules" data-id="${esc(source.id)}"><label>Filtrar por palabras <input name="terms" value="${esc(assignment.rule.terms?.join(', ') || '')}" placeholder="Vacío: todas las noticias"></label><button class="secondary" type="submit">Aplicar</button></form>` : ''}</section>`;
+      return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(categoryName(sourceCategory))}</label>${assignment ? sourceRules(source.id, assignment.rule, expanded.has(source.id)) : ''}</section>`;
     }).join('');
     if (focus && !NewsState.restoreFocus($('source-editor'), focus)) $('source-category').focus();
+  }
+  function sourceRules(id: string, rule: NewsRule, expanded = false): string {
+    const field = (name: keyof NewsRule, label: string, placeholder: string): string => `<label>${label}<input name="${name}" value="${esc(rule[name]?.join(', ') || '')}" placeholder="${placeholder}"></label>`;
+    return `<form class="source-rules" data-form="rules" data-id="${esc(id)}"><div class="rule-fields">${field('terms', 'Incluir palabras', 'Ej.: anime, manga')}${field('excludeTerms', 'Excluir palabras', 'Ej.: quiz, lotería')}</div><details ${expanded ? 'open' : ''}><summary>Etiquetas del medio y secciones</summary><div class="rule-fields">${field('topics', 'Incluir etiquetas', 'Ej.: Anime, Manga')}${field('excludeTopics', 'Excluir etiquetas', 'Ej.: Games')}${field('paths', 'Incluir secciones de URL', 'Ej.: /actualidad/ecuador/')}${field('excludePaths', 'Excluir secciones de URL', 'Ej.: /opinion/')}</div></details><p class="rules-help">Se incluye si coincide con alguna palabra, etiqueta o sección. Las exclusiones prevalecen. Todo vacío incluye todas las noticias. Separa valores con comas; las etiquetas coinciden por nombre completo.</p><button class="secondary" type="submit">Aplicar selección</button></form>`;
   }
   async function openSettings(): Promise<void> { try { bootstrap = await NewsAPI.call<NewsBootstrap>('bootstrap'); renderSettings(); settingsTab('topics'); ($('settings') as HTMLDialogElement).showModal(); } catch (e) { error(e); } }
   async function preferencesChanged(): Promise<void> { bootstrap = await NewsAPI.call<NewsBootstrap>('bootstrap'); renderSettings(); renderNavigation(); await refresh(false); }
@@ -168,7 +173,7 @@ namespace NewsUI {
       switch (form.dataset.form) {
         case 'add-category': await NewsAPI.call('putCategory', {name: values.get('name')}); form.reset(); await preferencesChanged(); break;
         case 'rename-category': { const old = bootstrap.categories.find(c => c.id === form.dataset.id)!; await NewsAPI.call('putCategory', {...old, name: values.get('name')}); await preferencesChanged(); break; }
-        case 'rules': await NewsAPI.call('setAssignment', {sourceId: form.dataset.id, categoryId: sourceCategory, rule: {terms: String(values.get('terms') || '').split(',').map(s => s.trim()).filter(Boolean)}}); await preferencesChanged(); toast('Filtro aplicado a las noticias disponibles'); break;
+        case 'rules': await NewsAPI.call('setAssignment', {sourceId: form.dataset.id, categoryId: sourceCategory, rule: NewsState.selectionRule(values)}); await preferencesChanged(); toast('Filtro aplicado a las noticias disponibles'); break;
         case 'add-feed': {
           const url = String(values.get('url') || ''), categoryId = String(values.get('categoryId') || '');
           if (!categoryId) throw new Error('Crea una categoría antes de agregar una fuente.');
