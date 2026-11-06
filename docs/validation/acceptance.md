@@ -55,3 +55,13 @@ Esto confirma la apertura de la ventana y una parte importante del recorrido de 
 Las capturas permanecen en la ubicación personal del usuario; no se incluyen en Git ni se copian al proyecto. El informe `sources.json` conserva la evidencia histórica de la sesión automatizada restringida y no reemplaza esta verificación manual.
 
 Git fue inicializado por el usuario después de esta entrega; la ausencia de historial mencionada en los registros de construcción describe el estado anterior a esa inicialización.
+
+## Auditoría de fuentes posterior — 6 de noviembre de 2026
+
+La [matriz actual](source-matrix.md) y el [informe de respuestas reales](sources-live-2026-11-06.json) sustituyen el estado provisional del catálogo: 19 fuentes activas con HTTP 200 y contenido interpretable; 17 con publicaciones recientes y dos con actualizaciones Atom recientes. Se verificó la causa del único error observado en el perfil del usuario, se corrigió el parser de canales RSS vacíos con `atom:link`, y se reemplazaron dos rutas heredadas de El Universo por rutas actuales del directorio oficial.
+
+Se probaron las regresiones antes de las correcciones y luego con resultado satisfactorio: RSS vacío con enlaces en ambos órdenes, migración de URL conservando preferencias y filtros, respeto de URL personalizada e invalidación transaccional del estado HTTP únicamente si cambia la URL. El perfil personal no se modificó ni se instaló el nuevo binario. La siguiente apertura de la nueva compilación aplica las correcciones de catálogo.
+
+Esta auditoría no cierra la revisión editorial, la exhaustividad histórica, la lectura de todos los artículos ni las pruebas gráficas pendientes. La consulta HTTP Go directa sigue restringida en el sandbox; la reproducción del adaptador se identifica expresamente como tal.
+
+Las comprobaciones `make check test desktop-build` pasaron después de estas correcciones. Una revisión independiente no encontró problemas críticos ni importantes. La migración también se ejecutó en una copia de la base real, verificando la conservación de las categorías, asignaciones y 896 noticias; el perfil personal permanece intacto.

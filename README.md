@@ -59,7 +59,9 @@ La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ve
 
 ## Fuentes y estado de esta entrega
 
-El catálogo contiene 21 candidatos de la investigación, 19 activos para intentar su primera consulta automáticamente. Incluye Ecuador, mundo, IA/agentes, fútbol, NBA, tenis y anime/manga. Los candidatos aún no comprobados conservan `verified: false`; una consulta exitosa y la fecha de publicación se muestran separadas en la interfaz. El indicador no presenta una descarga como prueba de calidad o cobertura editorial.
+El catálogo contiene 21 fuentes, 19 activas. Las 19 se comprobaron el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
+
+`verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Las fuentes opcionales desactivadas siguen sin validar. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
 
 La API de Guardian está desactivada inicialmente. Puedes consultar sus condiciones, obtener tu propia clave y guardarla desde **Personalizar → API opcional**. La app la almacena en configuración privada y no la devuelve a la interfaz. No contrata servicios ni genera resúmenes con LLM.
 
