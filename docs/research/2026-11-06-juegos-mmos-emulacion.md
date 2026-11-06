@@ -8,7 +8,7 @@ El usuario decidió incorporar únicamente las líneas **1. Tus juegos y sagas**
 
 Propuesta de organización para concretar a continuación: Juegos con selección por los títulos/sagas indicados, y MMOs con descubrimientos para PC/móvil y vigilancia de proyectos como Guild Wars 3. Ecuador y mundo mantienen su prioridad. La selección inicial prioriza anuncios, expansiones, temporadas, contenido y parches regulares de balance; promociones, cosméticos, streams, guías, rumores y esports no se incorporan como flujo obligatorio. Las integraciones de los juegos con portales sin feed comprobado siguen pendientes, con especial atención a Dream League Soccer.
 
-Dato pendiente para elegir las fuentes móviles: plataforma del usuario, Android o iOS. La señal de versiones de DLS comprobada en esta investigación corresponde únicamente a iOS.
+El usuario confirmó **Android**. La señal de versiones de DLS de Apple queda fuera de la propuesta. Se comprobó después la [ficha oficial de DLS en Google Play](https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7&hl=en&gl=EC): muestra el desarrollador First Touch Games, fecha de actualización y notas “What’s new”. Es una señal de actualizaciones Android, no una fuente completa de todas las noticias. La integración automatizada de esa ficha sigue por validar.
 
 ## Intereses recibidos
 
