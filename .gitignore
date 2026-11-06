@@ -1,0 +1,15 @@
+.superpowers/
+/.aws
+/.agents/
+/.codex/
+dist/
+frontend/dist/
+frontend/node_modules/
+.playwright-cli/
+*.log
+credentials.json
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
