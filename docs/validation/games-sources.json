@@ -80,7 +80,7 @@
     "url": "https://elderscrolls.bethesda.net/en-US/news"
   },
   {
-    "assignmentMatches": 38,
+    "assignmentMatches": 50,
     "count": 50,
     "followMatches": {
       "The Elder Scrolls": 38
@@ -96,7 +96,7 @@
     "url": "https://massivelyop.com/tag/elder-scrolls-online/feed/"
   },
   {
-    "assignmentMatches": 29,
+    "assignmentMatches": 50,
     "count": 50,
     "followMatches": {
       "EverQuest": 29
@@ -112,7 +112,7 @@
     "url": "https://massivelyop.com/tag/everquest/feed/"
   },
   {
-    "assignmentMatches": 39,
+    "assignmentMatches": 50,
     "count": 50,
     "followMatches": {
       "EverQuest": 39
@@ -141,7 +141,7 @@
       "Minecraft: Bedrock Edition 26.52 Hotfix Changelog"
     ],
     "sourceId": "games-minecraft",
-    "url": "https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at\u0026sort_order=desc\u0026per_page=10"
+    "url": "https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at&sort_order=desc&per_page=10"
   },
   {
     "assignmentMatches": 10,
@@ -160,12 +160,12 @@
     "url": "https://store.steampowered.com/feeds/news/app/813780/"
   },
   {
-    "assignmentMatches": 5,
+    "assignmentMatches": 6,
     "count": 6,
     "followMatches": {
       "Final Fantasy": 5
     },
-    "latestEffectiveAt": "2027-04-08T00:00:00Z",
+    "latestEffectiveAt": "2026-11-04T00:00:00Z",
     "responseSHA256": "ad60ce7bbcbc26d1a01abc4aea77092865d25bf43522f4a1b8220ffcfdbdf1b4",
     "sampleTitles": [
       "FINAL FANTASY Sale News! [Updated 11/4]",
@@ -192,12 +192,12 @@
     "url": "https://na.finalfantasyxiv.com/lodestone/news/news.xml"
   },
   {
-    "assignmentMatches": 5,
+    "assignmentMatches": 6,
     "count": 6,
     "followMatches": {
       "Cuphead": 5
     },
-    "latestEffectiveAt": "2026-11-06T18:35:24.377860361Z",
+    "latestEffectiveAt": "2026-11-06T18:43:55.034758844Z",
     "responseSHA256": "dac2b9d2106af4bdcea775c92a89dd72a962bfc1c9e89efa4625acbfdfb8472a",
     "sampleTitles": [
       "Reports: More Mighty Cuphead Adventure Goodness Hits The Airwaves! - Studio MDHR",
@@ -219,10 +219,10 @@
       "Actualización de Dream League Soccer 2026 (Android)"
     ],
     "sourceId": "games-dls",
-    "url": "https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7\u0026hl=en\u0026gl=EC"
+    "url": "https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7&hl=en&gl=EC"
   },
   {
-    "assignmentMatches": 27,
+    "assignmentMatches": 36,
     "count": 36,
     "followMatches": {
       "Guild Wars 3": 27
@@ -252,7 +252,7 @@
     "url": "https://massivelyop.com/category/new-games/feed/"
   },
   {
-    "assignmentMatches": 5,
+    "assignmentMatches": 12,
     "count": 50,
     "followMatches": {},
     "latestEffectiveAt": "2026-10-24T00:55:20Z",

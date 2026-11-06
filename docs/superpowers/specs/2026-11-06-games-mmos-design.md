@@ -2,6 +2,8 @@
 
 Estado: aprobado por el usuario, con plan y ejecución directa autorizados en esta sesión. Fecha: 6 de noviembre de 2026.
 
+Implementación: completada; pruebas de lógica, migración y compilación aprobadas. Recorrido gráfico nuevo pendiente en GNOME; véase [aceptación](../../validation/games-acceptance.md).
+
 Revisión de viabilidad: un revisor independiente leyó el diseño y no encontró decisiones importantes pendientes para poder planificarlo.
 
 ## Intención y alcance confirmado
