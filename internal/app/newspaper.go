@@ -16,6 +16,11 @@ func (s *Service) CreateNewspaper(token string, selection domain.NewspaperSelect
 	}
 	ctx, cancel := context.WithCancel(s.ctx)
 	s.newspaperMu.Lock()
+	if at, ok := s.newspaperCancelled[token]; ok && time.Since(at) < time.Minute {
+		s.newspaperMu.Unlock()
+		cancel()
+		return domain.NewspaperEdition{}, errors.New("preparación del periódico cancelada")
+	}
 	if s.newspaperCancel != nil {
 		s.newspaperCancel()
 	}
@@ -34,15 +39,67 @@ func (s *Service) CreateNewspaper(token string, selection domain.NewspaperSelect
 	return newspaper.New(s.DB, s.client).Create(ctx, selection)
 }
 func (s *Service) CancelNewspaper(token string) {
+	if token == "" || len(token) > 100 {
+		return
+	}
 	s.newspaperMu.Lock()
 	defer s.newspaperMu.Unlock()
+	if s.newspaperCancelled == nil {
+		s.newspaperCancelled = make(map[string]time.Time)
+	}
+	now := time.Now()
+	oldest := ""
+	oldestAt := now
+	for key, at := range s.newspaperCancelled {
+		if now.Sub(at) > time.Minute {
+			delete(s.newspaperCancelled, key)
+		} else if at.Before(oldestAt) {
+			oldest = key
+			oldestAt = at
+		}
+	}
+	if len(s.newspaperCancelled) >= 128 && oldest != "" {
+		delete(s.newspaperCancelled, oldest)
+	}
+	s.newspaperCancelled[token] = now
 	if s.newspaperToken == token && s.newspaperCancel != nil {
 		s.newspaperCancel()
 	}
+	if s.newspaperTranslationToken == token && s.newspaperTranslationCancel != nil {
+		s.newspaperTranslationCancel()
+	}
 }
-func (s *Service) TranslateNewspaper(editionID, articleID domain.ID, hash string) (translation.Result, error) {
+func (s *Service) TranslateNewspaper(editionID, articleID domain.ID, hash string, requestToken ...string) (translation.Result, error) {
 	ctx, cancel := context.WithTimeout(s.ctx, 55*time.Second)
-	defer cancel()
+	token := string(domain.NewID())
+	if len(requestToken) > 0 && requestToken[0] != "" {
+		token = requestToken[0]
+	}
+	if len(token) > 100 {
+		cancel()
+		return translation.Result{}, errors.New("solicitud de traducción inválida")
+	}
+	s.newspaperMu.Lock()
+	if at, ok := s.newspaperCancelled[token]; ok && time.Since(at) < time.Minute {
+		s.newspaperMu.Unlock()
+		cancel()
+		return translation.Result{}, errors.New("traducción cancelada")
+	}
+	if s.newspaperTranslationCancel != nil {
+		s.newspaperTranslationCancel()
+	}
+	s.newspaperTranslationToken = token
+	s.newspaperTranslationCancel = cancel
+	s.newspaperMu.Unlock()
+	defer func() {
+		cancel()
+		s.newspaperMu.Lock()
+		if s.newspaperTranslationToken == token {
+			s.newspaperTranslationToken = ""
+			s.newspaperTranslationCancel = nil
+		}
+		s.newspaperMu.Unlock()
+	}()
 	edition, e := s.DB.GetEdition(ctx, editionID)
 	if e != nil {
 		return translation.Result{}, e

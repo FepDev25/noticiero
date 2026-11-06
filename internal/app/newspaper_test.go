@@ -72,3 +72,68 @@ func TestNewspaperRPCAndFrozenTranslation(t *testing.T) {
 		t.Fatal(list)
 	}
 }
+
+func TestNewspaperCancellationStopsTranslationRequest(t *testing.T) {
+	t.Setenv("GOOGLE_TRANSLATE_API_KEY", "")
+	s := serviceForTest(t)
+	ctx := context.Background()
+	s.SetCredential("google-translate", "private-cancellation-test")
+	a := domain.Article{ID: "story", Title: "Hello", URL: "https://example.com/story", Language: "en", BodyHTML: "<p>" + strings.Repeat("Hello editorial text. ", 2000) + "</p>", ContentKind: "body"}
+	hash := domain.ArticleContentHash(a)
+	if e := s.DB.PutEdition(ctx, domain.NewspaperEdition{ID: "cancel-edition", CreatedAt: time.Now(), Items: []domain.NewspaperItem{{Article: a, SourceName: "Medio", Section: "Ecuador", ContentHash: hash}}}, nil); e != nil {
+		t.Fatal(e)
+	}
+	started := make(chan struct{}, 4)
+	s.client.Transport = fixtureTransport(func(r *http.Request) (*http.Response, error) {
+		started <- struct{}{}
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	})
+	s.translator = translation.New(s.DB, s.client, s.translationKey)
+	done := make(chan error, 1)
+	go func() {
+		raw := s.Dispatch(`{"id":1,"method":"newspaperTranslate","args":{"editionId":"cancel-edition","id":"story","token":"cancel-translation"}}`)
+		var response struct {
+			Error string `json:"error"`
+		}
+		json.Unmarshal([]byte(raw), &response)
+		if response.Error == "" {
+			done <- nil
+		} else {
+			done <- context.Canceled
+		}
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("provider request never started")
+	}
+	s.CancelNewspaper("different-token")
+	select {
+	case <-done:
+		t.Fatal("unrelated token cancelled translation")
+	default:
+	}
+	s.CancelNewspaper("cancel-translation")
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("cancelled translation succeeded")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("translation still runs after cancellation")
+	}
+	select {
+	case <-started:
+		t.Fatal("another provider batch started after cancellation")
+	default:
+	}
+	calls := 0
+	s.client.Transport = fixtureTransport(func(r *http.Request) (*http.Response, error) { calls++; return nil, context.Canceled })
+	s.translator = translation.New(s.DB, s.client, s.translationKey)
+	s.CancelNewspaper("cancel-before-registration")
+	s.Dispatch(`{"id":2,"method":"newspaperTranslate","args":{"editionId":"cancel-edition","id":"story","token":"cancel-before-registration"}}`)
+	if calls != 0 {
+		t.Fatal("cancellation arriving before registration was lost")
+	}
+}

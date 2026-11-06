@@ -8,16 +8,19 @@ namespace NewspaperUI {
   let trigger: HTMLElement|null = null, coverScroll = 0, pendingAction = false;
   const images = new Map<string, string>(), loadingImages = new Set<string>(), savedItems = new Set<string>();
   const translated = new NewsState.TranslationState<NewsView>();
-  let transientError = '';
+  let transientError = '', translationToken = '';
   const dialog = () => $('newspaper') as HTMLDialogElement;
   const date = (stamp: string, short = false) => new Date(stamp).toLocaleDateString('es-EC', short ? {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'} : {weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const message = (text: string) => { $('np-message').textContent = text; };
+  function resetTranslation(): void {
+    const token=translationToken;translationToken='';if(token)void NewsAPI.call('newspaperCancel',{token}).catch(()=>{});translated.reset();
+  }
   function rememberSelection(): void {
     const form=$<HTMLFormElement>('np-selection-form');if(!form)return;
     const data=new FormData(form);requested={categoryIds:data.getAll('category').map(String),sourceIds:data.getAll('source').map(String),limit:Number(data.get('limit'))};
   }
   function backToCover(): void {
-    const id=articleID;articleID='';translated.reset();render(true);$('np-scroll').scrollTop=coverScroll;
+    const id=articleID;articleID='';resetTranslation();render(true);$('np-scroll').scrollTop=coverScroll;
     [...dialog().querySelectorAll<HTMLButtonElement>('[data-np="article"]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true});
   }
   function selectionForm(): string {
@@ -88,10 +91,10 @@ namespace NewspaperUI {
   }
   function cancelBuild(): void { const token=buildingToken;buildingToken='';generation++;if(token)void NewsAPI.call('newspaperCancel',{token}).catch(()=>{}); }
   export async function open(bootstrap: NewsBootstrap, category = ''): Promise<void> {
-    state=bootstrap;trigger=document.activeElement as HTMLElement;cancelBuild();edition=null;articleID='';view='selection';translated.reset();transientError='';images.clear();loadingImages.clear();
+    state=bootstrap;trigger=document.activeElement as HTMLElement;cancelBuild();edition=null;articleID='';view='selection';resetTranslation();transientError='';images.clear();loadingImages.clear();
     const valid=new Set(state.categories.map(c=>c.id));requested.categoryIds=requested.categoryIds.filter(id=>valid.has(id));requested.sourceIds=requested.sourceIds.filter(id=>state.sources.some(s=>s.id===id&&s.enabled));
     if (!requested.categoryIds.length&&!requested.sourceIds.length) requested.categoryIds=category?[category]:state.categories.filter(c=>!c.parentId).slice(0,2).map(c=>c.id);
-    archive=[];dialog().showModal();render(true);const token=generation;
+    savedItems.clear();archive=[];dialog().showModal();render(true);const token=generation;
     try { const result=await NewsAPI.call<NewspaperSummary[]>('newspaperList');if(token===generation&&dialog().open){archive=result;render();} } catch(e){if(token===generation)message(e instanceof Error?e.message:'No se pudo abrir la hemeroteca.');}
   }
   async function create(form: HTMLFormElement): Promise<void> {
@@ -103,15 +106,16 @@ namespace NewspaperUI {
   }
   async function loadEdition(id: string): Promise<void> {
     cancelBuild();const token=generation;message('Abriendo edición…');
-    try {const result=await NewsAPI.call<NewspaperEdition>('newspaperGet',{id});if(token!==generation||!dialog().open)return;edition=result;view='edition';articleID='';section='';page=0;translated.reset();images.clear();loadingImages.clear();render(true);}catch(e){if(token===generation)message(e instanceof Error?e.message:'No se pudo abrir la edición.');}
+    try {const result=await NewsAPI.call<NewspaperEdition>('newspaperGet',{id});if(token!==generation||!dialog().open)return;edition=result;view='edition';articleID='';section='';page=0;resetTranslation();images.clear();loadingImages.clear();render(true);}catch(e){if(token===generation)message(e instanceof Error?e.message:'No se pudo abrir la edición.');}
   }
   async function translate(): Promise<void> {
     const item=edition?.items.find(i=>i.article.id===articleID);if(!item||!edition||translated.pending)return;
     if(translated.showing){translated.showing=false;render();return;}
     if(translated.value){translated.showing=true;render();return;}
-    const target=edition.id+':'+articleID, token=translated.begin(target), originalEdition=edition.id, originalID=articleID, gen=generation;render();
-    try {const result=await NewsAPI.call<NewsTranslation>('newspaperTranslate',{editionId:originalEdition,id:originalID,contentHash:item.contentHash});if(gen!==generation||!dialog().open||!translated.apply(token,(edition?.id||'')+':'+articleID,result.view))return;render();}
-    catch(e){if(gen===generation&&translated.fail(token,(edition?.id||'')+':'+articleID)){message(e instanceof Error?e.message:'No se pudo traducir.');render();message(e instanceof Error?e.message:'No se pudo traducir.');}}
+    const target=edition.id+':'+articleID, token=translated.begin(target), originalEdition=edition.id, originalID=articleID, gen=generation;translationToken='translation-'+Date.now()+'-'+token+'-'+gen;const requestToken=translationToken;render();
+    try {const result=await NewsAPI.call<NewsTranslation>('newspaperTranslate',{editionId:originalEdition,id:originalID,contentHash:item.contentHash,token:requestToken});if(gen!==generation||!dialog().open||!translated.apply(token,(edition?.id||'')+':'+articleID,result.view))return;render();}
+    catch(e){if(gen===generation&&translated.fail(token,(edition?.id||'')+':'+articleID)){render();message(e instanceof Error?e.message:'No se pudo traducir.');}}
+    finally{if(translationToken===requestToken)translationToken='';}
   }
   async function click(event: MouseEvent): Promise<void> {
     const element=event.target as Element;
@@ -124,19 +128,19 @@ namespace NewspaperUI {
         case 'expand':expanded=!expanded;render();break;
         case 'color':color=!color;render();break;
         case 'cancel-build':cancelBuild();render();message('Preparación cancelada.');break;
-        case 'selection':cancelBuild();articleID='';translated.reset();view='selection';archive=await NewsAPI.call<NewspaperSummary[]>('newspaperList');if(dialog().open)render(true);break;
+        case 'selection':cancelBuild();articleID='';resetTranslation();view='selection';archive=await NewsAPI.call<NewspaperSummary[]>('newspaperList');if(dialog().open)render(true);break;
         case 'open-edition':await loadEdition(b.dataset.id!);break;
         case 'delete-edition':{const id=b.dataset.id!;if(!confirm('¿Eliminar esta edición y su copia local? Las noticias guardadas por separado se conservan.'))break;await NewsAPI.call('newspaperDelete',{id});archive=archive.filter(e=>e.id!==id);render();break;}
         case 'section':section=b.dataset.id||'';page=0;render(true);break;
         case 'previous':page--;render(true);break;
         case 'next':page++;render(true);break;
-        case 'article':coverScroll=$('np-scroll').scrollTop;articleID=b.dataset.id!;translated.reset();render(true);break;
+        case 'article':coverScroll=$('np-scroll').scrollTop;articleID=b.dataset.id!;resetTranslation();render(true);break;
         case 'back':backToCover();break;
         case 'smaller':size=Math.max(16,size-1);render();break;
         case 'larger':size=Math.min(26,size+1);render();break;
         case 'translate':await translate();break;
         case 'original':{const item=edition?.items.find(i=>i.article.id===articleID);if(item)await NewsAPI.call('openLink',{url:item.article.url});break;}
-        case 'keep':{if(!edition||pendingAction)break;const current=edition, gen=generation;pendingAction=true;render();let result='';try{await NewsAPI.call('newspaperKeep',{id:current.id,enabled:!current.kept});if(generation===gen&&edition===current){current.kept=!current.kept;result=current.kept?'Edición conservada en este equipo.':'La edición queda entre las recientes.';}}finally{pendingAction=false;if(dialog().open&&gen===generation){render();if(result)message(result);}}break;}
+        case 'keep':{if(!edition||pendingAction)break;const current=edition, gen=generation;pendingAction=true;render();let result='';try{const kept=await NewsAPI.call<{retained:boolean}>('newspaperKeep',{id:current.id,enabled:!current.kept});if(generation===gen&&edition===current){if(kept.retained){current.kept=!current.kept;result=current.kept?'Edición conservada en este equipo.':'La edición queda entre las recientes.';}else{edition=null;articleID='';resetTranslation();view='selection';images.clear();archive=await NewsAPI.call<NewspaperSummary[]>('newspaperList');result='Esta edición antigua salió de la hemeroteca. Se mantienen las tres más recientes.';}}}finally{pendingAction=false;if(dialog().open&&gen===generation){render();if(result)message(result);}}break;}
         case 'save-article':{if(!edition||pendingAction)break;const id=articleID, editionID=edition.id, gen=generation;pendingAction=true;render();let saved=false;try{await NewsAPI.call('newspaperSave',{editionId:editionID,id});savedItems.add(id);saved=true;}finally{pendingAction=false;if(dialog().open&&gen===generation){render();if(saved)message('Artículo conservado en Guardadas.');}}break;}
       }
     } catch(e){if(dialog().open)message(e instanceof Error?e.message:'No se pudo completar la operación.');}
@@ -145,7 +149,7 @@ namespace NewspaperUI {
     dialog().addEventListener('click',e=>{void click(e);});
     dialog().addEventListener('change',rememberSelection);
     dialog().addEventListener('submit',e=>{if((e.target as HTMLFormElement).id==='np-selection-form'){e.preventDefault();void create(e.target as HTMLFormElement);}});
-    dialog().addEventListener('close',()=>{cancelBuild();translated.reset();images.clear();loadingImages.clear();trigger?.focus({preventScroll:true});});
+    dialog().addEventListener('close',()=>{cancelBuild();resetTranslation();images.clear();loadingImages.clear();trigger?.focus({preventScroll:true});});
     dialog().addEventListener('keydown',e=>{if(e.key==='Escape'&&articleID){e.preventDefault();backToCover();}});
   }
   if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',init);

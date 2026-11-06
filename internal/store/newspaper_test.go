@@ -163,3 +163,34 @@ func TestEditionImageMustBelongToRequestedEdition(t *testing.T) {
 		t.Fatal("edition can be overwritten")
 	}
 }
+
+func TestUnkeepingEditionsImmediatelyAppliesRetention(t *testing.T) {
+	db, _ := testDB(t)
+	ctx := context.Background()
+	now := time.Now()
+	for n := 0; n < 6; n++ {
+		id := domain.ID(fmt.Sprint(n))
+		e := domain.NewspaperEdition{ID: id, CreatedAt: now.Add(time.Duration(n) * time.Minute), Kept: true, Items: []domain.NewspaperItem{{Article: domain.Article{ID: "story"}, ImageKey: string(id)}}}
+		if err := db.PutEdition(ctx, e, []domain.NewspaperImage{{Key: string(id), DataURL: "data:image/png;base64,eA=="}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for n := 0; n < 6; n++ {
+		if e := db.KeepEdition(ctx, domain.ID(fmt.Sprint(n)), false); e != nil {
+			t.Fatal(e)
+		}
+	}
+	list, e := db.ListEditions(ctx)
+	if e != nil || len(list) != 3 {
+		t.Fatalf("retained %d unkept editions: %v", len(list), e)
+	}
+	if _, e = db.GetEdition(ctx, "0"); e == nil {
+		t.Fatal("old edition remained")
+	}
+	db.mu.Lock()
+	rows, e := db.sql.Query("SELECT key FROM newspaper_images")
+	db.mu.Unlock()
+	if e != nil || len(rows) != 3 {
+		t.Fatal("orphan images", rows, e)
+	}
+}

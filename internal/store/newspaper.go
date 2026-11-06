@@ -73,6 +73,12 @@ func (d *DB) NewspaperCandidates(ctx context.Context, selection domain.Newspaper
 func (d *DB) cleanEditionImages() error {
 	return d.sql.Exec("DELETE FROM newspaper_images WHERE key NOT IN(SELECT image_key FROM newspaper_edition_images)")
 }
+func (d *DB) retainRecentEditions() error {
+	if e := d.sql.Exec("DELETE FROM newspaper_editions WHERE kept=0 AND id NOT IN(SELECT id FROM newspaper_editions WHERE kept=0 ORDER BY created DESC,id DESC LIMIT 3)"); e != nil {
+		return e
+	}
+	return d.cleanEditionImages()
+}
 func (d *DB) PutEdition(ctx context.Context, e domain.NewspaperEdition, images []domain.NewspaperImage) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -95,10 +101,7 @@ func (d *DB) PutEdition(ctx context.Context, e domain.NewspaperEdition, images [
 				}
 			}
 		}
-		if err := d.sql.Exec("DELETE FROM newspaper_editions WHERE kept=0 AND id NOT IN(SELECT id FROM newspaper_editions WHERE kept=0 ORDER BY created DESC,id DESC LIMIT 3)"); err != nil {
-			return err
-		}
-		return d.cleanEditionImages()
+		return d.retainRecentEditions()
 	})
 }
 func (d *DB) getEdition(id domain.ID) (domain.NewspaperEdition, error) {
@@ -151,6 +154,9 @@ func (d *DB) KeepEdition(ctx context.Context, id domain.ID, keep bool) error {
 		}
 		if e := d.sql.Exec("UPDATE newspaper_editions SET kept=? WHERE id=?", keep, id); e != nil {
 			return e
+		}
+		if !keep {
+			return d.retainRecentEditions()
 		}
 		return nil
 	})

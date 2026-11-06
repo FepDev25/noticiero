@@ -66,7 +66,13 @@ func (s *Service) call(r Request) (any, error) {
 	case "newspaperGet":
 		return s.DB.GetEdition(s.ctx, args.ID)
 	case "newspaperKeep":
-		return nil, s.DB.KeepEdition(s.ctx, args.ID, args.Enabled)
+		if e := s.DB.KeepEdition(s.ctx, args.ID, args.Enabled); e != nil {
+			return nil, e
+		}
+		_, e := s.DB.GetEdition(s.ctx, args.ID)
+		return struct {
+			Retained bool `json:"retained"`
+		}{e == nil}, nil
 	case "newspaperDelete":
 		return nil, s.DB.DeleteEdition(s.ctx, args.ID)
 	case "newspaperImage":
@@ -78,7 +84,7 @@ func (s *Service) call(r Request) (any, error) {
 		}
 		return nil, e
 	case "newspaperTranslate":
-		return s.TranslateNewspaper(args.EditionID, args.ID, args.ContentHash)
+		return s.TranslateNewspaper(args.EditionID, args.ID, args.ContentHash, args.Token)
 	case "bootstrap":
 		return s.Bootstrap()
 	case "list":
