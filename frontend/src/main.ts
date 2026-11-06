@@ -1,5 +1,6 @@
 namespace NewsUI {
   const collapsedCategories = new Set<string>();
+  const translated = new NewsState.TranslationState<NewsView>();
   const selection = new NewsState.Selection<NewsView>();
   const refreshIntent = new NewsState.RefreshIntent();
   let bootstrap: NewsBootstrap = {follows: [], featureCategories: {}, categories: [], sources: [], statuses: [], assignments: [], revision: 0, guardianConfigured: false};
@@ -119,8 +120,9 @@ namespace NewsUI {
       (control || pane.querySelector<HTMLElement>('.empty'))?.focus({preventScroll: true});
     }
   }
-  function renderEmptyReader(): void { $('reader-content').innerHTML = `<div class="reader-empty">${svg('news')}<h2>Un lugar para leer con calma</h2><p>Selecciona una noticia de la lista. Aquí aparecerá el texto disponible o el enlace al original.</p></div>`; $('reader-actions').innerHTML = ''; }
+  function renderEmptyReader(): void { translated.reset(); $('reader-content').innerHTML = `<div class="reader-empty">${svg('news')}<h2>Un lugar para leer con calma</h2><p>Selecciona una noticia de la lista. Aquí aparecerá el texto disponible o el enlace al original.</p></div>`; $('reader-actions').innerHTML = ''; }
   async function openArticle(id: string): Promise<void> {
+    translated.reset();
     refreshIntent.cancelSelection();
     const token = selection.begin(id); renderList(); $('workspace').classList.add('reading');
     $('reader-content').innerHTML = '<div class="empty" role="status">Abriendo noticia…</div>'; $('reader-actions').innerHTML = '';
@@ -128,12 +130,29 @@ namespace NewsUI {
     catch (e) { if (selection.isCurrent(token)) { $('reader-content').innerHTML = `<div class="empty"><h3>No se pudo abrir la noticia</h3><p>${esc(e instanceof Error ? e.message : e)}</p></div>`; } }
   }
   function renderReader(view: NewsView): void {
+    if (translated.showing && translated.value) view = translated.value;
     const focus = NewsState.captureFocus($('reader'), document.activeElement);
     const a = view.article, row = rows.find(r => r.id === a.id); const isSaved = savedOnly || !!row?.saved;
-    $('reader-actions').innerHTML = `<button class="secondary ${isSaved ? 'pressed' : ''}" data-action="bookmark" data-id="${esc(a.id)}" aria-pressed="${isSaved}">${svg(isSaved ? 'check' : 'save')}${isSaved ? 'Guardada' : 'Guardar'}</button><button class="secondary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir original</button>`;
-    $('reader-content').innerHTML = `<article class="reader-article"><div class="article-category">${esc(savedOnly ? 'Guardada' : category ? NewsState.categoryLabel(bootstrap.categories,category) : row?.categoryNames?.[0] || 'Noticias')}</div><h1>${esc(a.title)}</h1><div class="article-byline">${esc(view.sourceName)}<br><time title="${esc(a.publishedAt || a.firstSeenAt)}">${esc(dateLabel(a))}</time>${a.language ? ` · ${esc(a.language)}` : ''}</div>${a.bodyHtml ? `<div class="article-body">${a.bodyHtml}</div>` : `<div class="external-reading"><h2>Continúa en el sitio original</h2>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}<p>Esta noticia no tiene una copia del artículo disponible. Puedes guardar el enlace y abrirlo en tu navegador.</p><button class="primary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir sitio original</button></div>`}<p class="article-notice">${esc(view.notice)}</p></article>`;
+    $('reader-actions').innerHTML = `<button class="secondary ${isSaved ? 'pressed' : ''}" data-action="bookmark" data-id="${esc(a.id)}" aria-pressed="${isSaved}">${svg(isSaved ? 'check' : 'save')}${isSaved ? 'Guardada' : 'Guardar'}</button><button class="secondary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir original</button><button class="secondary" data-action="translate" ${translated.pending ? 'disabled aria-busy="true"' : ''}>${svg(translated.showing ? 'back' : 'globe')}${translated.pending ? 'Traduciendo…' : translated.showing ? 'Ver original' : 'Traducir al español'}</button>`;
+    $('reader-content').innerHTML = `<article class="reader-article"><div class="article-category">${esc(savedOnly ? 'Guardada' : category ? NewsState.categoryLabel(bootstrap.categories,category) : row?.categoryNames?.[0] || 'Noticias')}</div><h1>${esc(a.title)}</h1><div class="article-byline">${esc(view.sourceName)}<br><time title="${esc(a.publishedAt || a.firstSeenAt)}">${esc(dateLabel(a))}</time>${a.language ? ` · ${esc(a.language)}` : ''}</div>${translated.showing ? '<p class="translation-label">Traducción al español · Google Cloud Translation</p>' : ''}${a.bodyHtml ? `<div class="article-body">${a.bodyHtml}</div>` : `<div class="external-reading"><h2>Continúa en el sitio original</h2>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}<p>Esta noticia no tiene una copia del artículo disponible. Puedes guardar el enlace y abrirlo en tu navegador.</p><button class="primary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir sitio original</button></div>`}<p class="article-notice">${esc(view.notice)}</p></article>`;
     NewsState.restoreFocus($('reader'), focus);
   }
+  const translationTarget = () => `${savedOnly ? 'saved' : 'live'}:${selection.id}`;
+  async function translateCurrent(): Promise<void> {
+    const original = selection.current; if (!original || translated.pending) return;
+    if (translated.showing) { translated.showing = false; renderReader(original); return; }
+    if (translated.value) { translated.showing = true; renderReader(original); return; }
+    const id = selection.id, fromSaved = savedOnly, target = translationTarget(), token = translated.begin(target);
+    renderReader(original);
+    try {
+      const result = await NewsAPI.call<NewsTranslation>('translate', {id, fromSaved, contentHash: original.contentHash || ''});
+      if (selection.current !== original || !translated.apply(token, translationTarget(), result.view)) return;
+      renderReader(original);
+    } catch (e) {
+      if (translated.fail(token, translationTarget()) && selection.current === original) { error(e); renderReader(original); }
+    }
+  }
+
   async function toggleSaved(id: string): Promise<void> {
     if (saving) return; saving = true;
     const isSaved = rows.find(r => r.id === id)?.saved || savedOnly;
@@ -170,6 +189,12 @@ namespace NewsUI {
     if (!bootstrap.categories.some(c => c.id === sourceCategory)) sourceCategory = bootstrap.categories[0]?.id || '';
     $('source-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sourceCategory ? 'selected' : ''}>${esc(NewsState.categoryLabel(bootstrap.categories,c.id))}</option>`).join('');
     $('feed-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}">${esc(NewsState.categoryLabel(bootstrap.categories,c.id))}</option>`).join('');
+    const usage = bootstrap.translationUsage;
+    $('translation-state').textContent = bootstrap.translationConfigured ? `Clave configurada (${bootstrap.translationKeySource || 'configuración privada'}). Solo se envía texto a Google al pulsar Traducir.` : 'Configura tu clave de Cloud Translation o agrega key=… a tu archivo .env.';
+    $('translation-usage').textContent = usage ? `Uso local ${usage.month}: ${usage.used.toLocaleString('es-EC')} / ${usage.limit.toLocaleString('es-EC')} caracteres reservados. Incluye intentos fallidos; otros clientes del proyecto no están incluidos.` : '';
+    const fileKey = bootstrap.translationConfigured && bootstrap.translationKeySource !== 'configuración privada';
+    $('translation-key-form').hidden = !!fileKey;
+    $('translation-file-help').hidden = !fileKey;
     $('guardian-state').textContent = bootstrap.guardianConfigured ? 'Tu clave está configurada. No se muestra ni se devuelve a la interfaz.' : 'Opcional. La aplicación funciona con sus feeds sin esta clave.';
     renderSources(); renderFollows();
     if (focus && !NewsState.restoreFocus($('settings'), focus)) $('new-category').focus();
@@ -251,6 +276,7 @@ namespace NewsUI {
           else { $('feed-choices').innerHTML = '<p>Elige el canal que quieres agregar:</p>' + choices.map(c => `<button class="feed-choice secondary" type="button" data-action="choose-feed" data-url="${esc(c.url)}" data-category="${esc(categoryId)}">${esc(c.title || c.url)}</button>`).join(''); $('feed-message').textContent = ''; }
           break;
         }
+        case 'translation-key': await NewsAPI.call('setCredential', {ref:'google-translate',value:values.get('key')}); form.reset(); await preferencesChanged(); toast('Clave de traducción guardada'); break;
         case 'guardian': await NewsAPI.call('setCredential', {ref: 'guardian', value: values.get('key')}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: true}); form.reset(); await preferencesChanged(); toast('Clave guardada y fuente activada'); break;
       }
     } catch (e) { error(e); if (form.dataset.form === 'add-feed') $('feed-message').textContent = e instanceof Error ? e.message : String(e); }
@@ -274,6 +300,7 @@ namespace NewsUI {
         case 'category': await navigate(button.dataset.id || '', false); break;
         case 'article': await openArticle(button.dataset.id!); break;
         case 'bookmark': await toggleSaved(button.dataset.id!); break;
+        case 'translate': await translateCurrent(); break;
         case 'original': await NewsAPI.call('open', {id: button.dataset.id, fromSaved: savedOnly}); break;
         case 'settings': await openSettings(); break;
         case 'close-settings': ($('settings') as HTMLDialogElement).close(); break;
@@ -283,6 +310,7 @@ namespace NewsUI {
         case 'back-list': $('workspace').classList.remove('reading'); break;
         case 'theme': applyTheme(!document.documentElement.classList.contains('dark')); break;
         case 'delete-category': if (confirm(`¿Quitar «${categoryName(button.dataset.id!)}»? ${bootstrap.categories.some(c => c.parentId === button.dataset.id) ? 'Sus subsecciones pasarán al nivel principal. ' : ''}Tus noticias guardadas se conservarán.`)) { await NewsAPI.call('deleteCategory', {id: button.dataset.id}); await preferencesChanged(); } break;
+        case 'delete-translation-key': await NewsAPI.call('deleteCredential',{ref:'google-translate'}); await preferencesChanged(); break;
         case 'delete-key': await NewsAPI.call('deleteCredential', {ref: 'guardian'}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: false}); await preferencesChanged(); break;
         case 'choose-feed': button.setAttribute('disabled',''); await NewsAPI.call('addFeed', {url: button.dataset.url, categoryId: button.dataset.category}); $('feed-choices').innerHTML = ''; $('feed-message').textContent = 'Fuente agregada.'; await preferencesChanged(); break;
       }

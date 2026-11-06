@@ -14,9 +14,10 @@ import (
 )
 
 type View struct {
-	Article    domain.Article `json:"article"`
-	SourceName string         `json:"sourceName"`
-	Notice     string         `json:"notice"`
+	ContentHash string         `json:"contentHash"`
+	Article     domain.Article `json:"article"`
+	SourceName  string         `json:"sourceName"`
+	Notice      string         `json:"notice"`
 }
 type Service struct {
 	db      *store.DB
@@ -56,7 +57,7 @@ func (s *Service) Get(ctx context.Context, id domain.ID) (View, error) {
 	} else {
 		notice = "Solo tenemos el extracto o enlace. Continúa en el sitio original."
 	}
-	return View{a, source.Name, notice}, nil
+	return View{Article: a, SourceName: source.Name, Notice: notice, ContentHash: domain.ArticleContentHash(a)}, nil
 }
 func (s *Service) GetSaved(ctx context.Context, id domain.ID) (View, error) {
 	saved, e := s.db.GetSavedArticle(ctx, id)
@@ -67,7 +68,7 @@ func (s *Service) GetSaved(ctx context.Context, id domain.ID) (View, error) {
 	if a.BodyHTML != "" {
 		a.BodyHTML, e = Sanitize(a.BodyHTML, a.URL)
 	}
-	return View{a, saved.SourceName, "Copia guardada. Se conserva aunque cambie el artículo original."}, e
+	return View{Article: a, SourceName: saved.SourceName, Notice: "Copia guardada. Se conserva aunque cambie el artículo original.", ContentHash: domain.ArticleContentHash(a)}, e
 }
 func (s *Service) extract(ctx context.Context, raw string, r catalog.SiteRecipe) (string, error) {
 	u, e := url.Parse(raw)

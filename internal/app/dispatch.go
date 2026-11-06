@@ -36,14 +36,15 @@ func (s *Service) Dispatch(raw string) string {
 }
 func (s *Service) call(r Request) (any, error) {
 	var args struct {
-		ID         domain.ID `json:"id"`
-		FromSaved  bool      `json:"fromSaved"`
-		URL        string    `json:"url"`
-		Enabled    bool      `json:"enabled"`
-		SourceID   domain.ID `json:"sourceId"`
-		CategoryID domain.ID `json:"categoryId"`
-		Ref        string    `json:"ref"`
-		Value      string    `json:"value"`
+		ContentHash string    `json:"contentHash"`
+		ID          domain.ID `json:"id"`
+		FromSaved   bool      `json:"fromSaved"`
+		URL         string    `json:"url"`
+		Enabled     bool      `json:"enabled"`
+		SourceID    domain.ID `json:"sourceId"`
+		CategoryID  domain.ID `json:"categoryId"`
+		Ref         string    `json:"ref"`
+		Value       string    `json:"value"`
 	}
 	if len(r.Args) > 0 && string(r.Args) != "null" {
 		if e := json.Unmarshal(r.Args, &args); e != nil {
@@ -59,6 +60,8 @@ func (s *Service) call(r Request) (any, error) {
 			return nil, e
 		}
 		return s.ListArticles(q)
+	case "translate":
+		return s.TranslateArticle(args.ID, args.FromSaved, args.ContentHash)
 	case "article":
 		return s.GetArticle(args.ID, args.FromSaved)
 	case "save":

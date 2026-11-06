@@ -11,6 +11,7 @@ import (
 	"mi-noticiero/internal/sources"
 	"mi-noticiero/internal/store"
 	"mi-noticiero/internal/syncer"
+	"mi-noticiero/internal/translation"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -20,16 +21,21 @@ import (
 )
 
 type Bootstrap struct {
-	Follows            []domain.Follow       `json:"follows"`
-	FeatureCategories  map[string]domain.ID  `json:"featureCategories"`
-	Categories         []domain.Category     `json:"categories"`
-	Sources            []domain.Source       `json:"sources"`
-	Statuses           []domain.SourceStatus `json:"statuses"`
-	Assignments        []domain.Assignment   `json:"assignments"`
-	Revision           uint64                `json:"revision"`
-	GuardianConfigured bool                  `json:"guardianConfigured"`
+	TranslationConfigured bool                    `json:"translationConfigured"`
+	TranslationKeySource  string                  `json:"translationKeySource"`
+	TranslationUsage      domain.TranslationUsage `json:"translationUsage"`
+	Follows               []domain.Follow         `json:"follows"`
+	FeatureCategories     map[string]domain.ID    `json:"featureCategories"`
+	Categories            []domain.Category       `json:"categories"`
+	Sources               []domain.Source         `json:"sources"`
+	Statuses              []domain.SourceStatus   `json:"statuses"`
+	Assignments           []domain.Assignment     `json:"assignments"`
+	Revision              uint64                  `json:"revision"`
+	GuardianConfigured    bool                    `json:"guardianConfigured"`
 }
 type Service struct {
+	configDir   string
+	translator  *translation.Service
 	DB          *store.DB
 	ctx         context.Context
 	cancel      context.CancelFunc
@@ -67,7 +73,8 @@ func New(paths platform.AppPaths, c catalog.Catalog, client *http.Client) (*Serv
 	if client == nil {
 		client = sources.NewHTTPClient()
 	}
-	s := &Service{DB: db, ctx: ctx, cancel: cancel, credentials: credentials, client: client}
+	s := &Service{configDir: paths.ConfigDir, DB: db, ctx: ctx, cancel: cancel, credentials: credentials, client: client}
+	s.translator = translation.New(db, client, s.translationKey)
 	s.reader = reader.New(db, client, c.Recipes)
 	s.runner = syncer.New(db, sources.NewRegistry(client, credentials, c), syncer.RealClock{}, s)
 	return s, nil
@@ -136,7 +143,12 @@ func (s *Service) Bootstrap() (Bootstrap, error) {
 	if e != nil {
 		return Bootstrap{}, e
 	}
-	return Bootstrap{Categories: categories, Sources: sourceList, Statuses: statuses, Assignments: assignments, Revision: rev, GuardianConfigured: key != "", Follows: follows, FeatureCategories: roles}, nil
+	googleKey, keySource, _ := s.translationConfig()
+	usage, e := s.DB.TranslationUsage(s.ctx, time.Now())
+	if e != nil {
+		return Bootstrap{}, e
+	}
+	return Bootstrap{TranslationConfigured: googleKey != "", TranslationKeySource: keySource, TranslationUsage: usage, Categories: categories, Sources: sourceList, Statuses: statuses, Assignments: assignments, Revision: rev, GuardianConfigured: key != "", Follows: follows, FeatureCategories: roles}, nil
 }
 func (s *Service) ListArticles(q domain.ListQuery) (domain.ArticlePage, error) {
 	return s.DB.ListArticles(s.ctx, q)

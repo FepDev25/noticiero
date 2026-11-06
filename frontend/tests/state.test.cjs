@@ -46,3 +46,6 @@ test('navigatingToChildOpensItsBranchWithoutChangingOtherCollapsedBranches',()=>
 test('categoryIconsDistinguishSportsAndHonorMappedGameIdentities',()=>{
  const ns=state();assert.equal(ns.categoryIcon({id:'custom',name:'Chelsea FC',rank:7},{}),'football');assert.equal(ns.categoryIcon({id:'custom',name:'Denver Nuggets',rank:8},{}),'basketball');assert.equal(ns.categoryIcon({id:'custom',name:'Novak Djokovic',rank:9},{}),'tennis');assert.equal(ns.categoryIcon({id:'game-uuid',name:'Mi colección',rank:5},{games:'game-uuid'}),'gamepad');assert.equal(ns.categoryIcon({id:'ia',name:'Mis herramientas',rank:2},{}),'brain');assert.equal(ns.categoryIcon({id:'custom',name:'Otra cosa',rank:10},{}),'topic');
 });
+test('lateTranslationsCannotReplaceAnotherReaderOrItsPendingState',()=>{
+ const ns=state(),s=new ns.TranslationState();const first=s.begin('live:a');s.reset();const second=s.begin('saved:a');assert.equal(s.apply(first,'saved:a',{title:'Wrong'}),false);assert.equal(s.pending,true);assert.equal(s.apply(second,'saved:a',{title:'Correct'}),true);assert.equal(s.showing,true);assert.equal(s.value.title,'Correct');s.showing=false;assert.equal(s.value.title,'Correct');
+});

@@ -1,4 +1,17 @@
 namespace NewsState {
+  export class TranslationState<T> {
+    private generation = 0;
+    private target = '';
+    value: T | null = null;
+    showing = false;
+    pending = false;
+    reset(): void { ++this.generation; this.target = ''; this.value = null; this.showing = false; this.pending = false; }
+    begin(target: string): number { this.reset(); this.target = target; this.pending = true; return this.generation; }
+    isCurrent(token: number, target: string): boolean { return token === this.generation && target === this.target; }
+    apply(token: number, target: string, value: T): boolean { if (!this.isCurrent(token,target)) return false; this.value = value; this.pending = false; this.showing = true; return true; }
+    fail(token: number, target: string): boolean { if (!this.isCurrent(token,target)) return false; this.pending = false; return true; }
+  }
+
   export function categoryIcon(c: NewsCategory, roles: Record<string,string>): string {
     if (c.id === roles.games) return 'gamepad';
     if (c.id === roles.mmos) return 'mmos';

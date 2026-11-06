@@ -4,10 +4,11 @@ interface NewsStatus { sourceId: string; lastAttemptAt: string | null; lastSucce
 interface NewsRule { terms?: string[] | null; excludeTerms?: string[]; topics?: string[]; excludeTopics?: string[]; paths?: string[]; excludePaths?: string[] }
 interface NewsAssignment { sourceId: string; categoryId: string; rule: NewsRule }
 interface NewsFollow { id: string; name: string; scope: string; enabled: boolean; platforms: string[]; officialUrl: string; coverage?: string; matchers: {sourceId: string; rule: NewsRule}[] }
-interface NewsBootstrap { follows: NewsFollow[]; featureCategories: Record<string,string>; categories: NewsCategory[]; sources: NewsSource[]; statuses: NewsStatus[]; assignments: NewsAssignment[]; revision: number; guardianConfigured: boolean }
+interface NewsBootstrap { translationConfigured?: boolean; translationKeySource?: string; translationUsage?: {month: string; used: number; limit: number}; follows: NewsFollow[]; featureCategories: Record<string,string>; categories: NewsCategory[]; sources: NewsSource[]; statuses: NewsStatus[]; assignments: NewsAssignment[]; revision: number; guardianConfigured: boolean }
 interface NewsRow { modifiedAt?: string|null; datePrecision?: string; followNames?: string[]; id: string; title: string; url: string; excerpt: string; sourceName: string; categoryIds: string[]; categoryNames: string[]; contentKind: 'body'|'excerpt'|'link'; publishedAt: string|null; firstSeenAt: string; saved: boolean }
 interface NewsArticle { modifiedAt?: string|null; datePrecision?: string; id: string; title: string; url: string; excerpt: string; bodyHtml: string; publishedAt: string|null; firstSeenAt: string; contentKind: string; language: string }
-interface NewsView { article: NewsArticle; sourceName: string; notice: string }
+interface NewsTranslation {view: NewsView; cached: boolean; provider: string}
+interface NewsView { contentHash?: string; article: NewsArticle; sourceName: string; notice: string }
 interface NewsPage { items: NewsRow[]; nextCursor: string }
 interface FeedChoice { url: string; title: string; format: string }
 interface Window {
