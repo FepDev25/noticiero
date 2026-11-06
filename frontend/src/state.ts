@@ -1,4 +1,17 @@
 namespace NewsState {
+  export function followFilters(category: string, saved: boolean, roles: Record<string,string>, follows: NewsFollow[], id: string, view: string): {followId: string; mmoView: string} {
+    const scope = !saved && category ? Object.keys(roles).find(k => roles[k] === category) : '';
+    return {followId: scope && !(scope === 'mmos' && view === 'discover') && follows.some(f => f.id === id && f.enabled && f.scope === scope) ? id : '', mmoView: scope === 'mmos' ? (['all','discover','followed'].includes(view) ? view : 'all') : ''};
+  }
+  export function articleDate(a: {publishedAt: string|null; modifiedAt?: string|null; firstSeenAt: string; datePrecision?: string}): {prefix: string; stamp: string; day: boolean} {
+    return {prefix: a.publishedAt ? '' : a.modifiedAt ? 'Actualizada: ' : 'Detectada: ', stamp: a.publishedAt || a.modifiedAt || a.firstSeenAt, day: !!(a.publishedAt || a.modifiedAt) && a.datePrecision === 'day'};
+  }
+  export function followValues(values: Pick<FormData, 'get'>, id: string, count: number): NewsFollow {
+    const text = (name: string) => String(values.get(name) || '').trim();
+    const matchers = Array.from({length: count}, (_,i) => ({sourceId: text('source'+i), rule: selectionRule({get: name => values.get(i+'-'+name)})})).filter(m => m.sourceId);
+    return {id, name: text('name'), scope: text('scope'), enabled: !!values.get('enabled'), platforms: text('platforms').split(',').map(v => v.trim()).filter(Boolean), officialUrl: text('officialUrl'), coverage: text('coverage'), matchers};
+  }
+
   export function selectionRule(values: Pick<FormData, 'get'>): NewsRule {
     const list = (name: string): string[] => String(values.get(name) || '').split(',').map(v => v.trim()).filter(Boolean);
     return {terms: list('terms'), excludeTerms: list('excludeTerms'), topics: list('topics'), excludeTopics: list('excludeTopics'), paths: list('paths'), excludePaths: list('excludePaths')};

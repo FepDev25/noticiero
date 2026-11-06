@@ -1,7 +1,8 @@
 namespace NewsUI {
   const selection = new NewsState.Selection<NewsView>();
   const refreshIntent = new NewsState.RefreshIntent();
-  let bootstrap: NewsBootstrap = {categories: [], sources: [], statuses: [], assignments: [], revision: 0, guardianConfigured: false};
+  let bootstrap: NewsBootstrap = {follows: [], featureCategories: {}, categories: [], sources: [], statuses: [], assignments: [], revision: 0, guardianConfigured: false};
+  let followId = '', mmoView = 'all';
   let rows: NewsRow[] = [], category = '', savedOnly = false, search = '', cursor = '';
   let searchTimer: ReturnType<typeof setTimeout>, refreshTimer: ReturnType<typeof setTimeout>, toastTimer: ReturnType<typeof setTimeout>;
   let sourceCategory = '', filterMode = 'all', saving = false, hasInitial = false;
@@ -17,7 +18,10 @@ namespace NewsUI {
     if (minutes >= 60 && minutes < 1440) return `Hace ${Math.floor(minutes / 60)} h`;
     return date.toLocaleDateString('es-EC', {day: 'numeric', month: 'short'});
   };
-  const dateLabel = (row: {publishedAt: string | null; firstSeenAt: string}) => `${row.publishedAt ? '' : 'Detectada: '}${relative(row.publishedAt || row.firstSeenAt)}`;
+  const dateLabel = (row: {publishedAt: string | null; modifiedAt?: string|null; firstSeenAt: string; datePrecision?: string}) => {
+    const d = NewsState.articleDate(row);
+    return d.prefix + (d.day ? new Date(d.stamp).toLocaleDateString('es-EC', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : relative(d.stamp));
+  };
   const categoryName = (id: string) => bootstrap.categories.find(c => c.id === id)?.name || id;
   const statusLabel = (code: string) => ({network: 'No se pudo conectar', invalid_feed: 'La URL no entregó un feed válido', http_403: 'El sitio no permitió el acceso', http_404: 'Canal no encontrado', http_429: 'Esperando el límite del proveedor', credential_required: 'Necesita tu clave API', unverified_connector: 'Conector sin validar', too_large: 'La respuesta superó el límite', site_structure_changed: 'Cambió la estructura del sitio'}[code] || 'La última consulta falló');
   function toast(message: string): void { $('toast').textContent = message; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').textContent = '', 4500); }
@@ -39,7 +43,7 @@ namespace NewsUI {
     $('navigation').innerHTML = `<button class="nav-item ${!category && !savedOnly ? 'active' : ''}" data-action="home" ${!category && !savedOnly ? 'aria-current="page"' : ''}>${svg('home')}<span>Portada</span></button><button class="nav-item ${savedOnly ? 'active' : ''}" data-action="saved" ${savedOnly ? 'aria-current="page"' : ''}>${svg('save')}<span>Guardadas</span></button><p class="nav-label">Tus temas</p>` + bootstrap.categories.map(c => `<button class="nav-item ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(c.rank < 2 ? 'globe' : 'topic')}<span>${esc(c.name)}</span></button>`).join('');
     $('section-title').textContent = savedOnly ? 'Guardadas' : category ? categoryName(category) : 'Tu portada';
     $('section-description').textContent = savedOnly ? 'Tus copias y enlaces para después' : category ? 'Noticias de las fuentes que elegiste' : 'Ecuador, el mundo y lo que te interesa';
-    updateStatus();
+    updateStatus(); renderFollowFilters();
     NewsState.restoreFocus($('navigation'), focus);
   }
   async function refresh(selectFirst = false): Promise<void> {
@@ -53,7 +57,7 @@ namespace NewsUI {
       bootstrap = state;
       if (category && !state.categories.some(c => c.id === category)) { category = ''; search = ''; $('search').setAttribute('value', ''); }
       renderNavigation();
-      const query = {categoryId: category, savedOnly, search, limit: 100};
+      const query = {categoryId: category, savedOnly, search, ...currentFilters(), limit: 100};
       const page = await NewsAPI.call<NewsPage>('list', query);
       if (!refreshIntent.isCurrent(generation)) return;
       // Retain the loaded window, including its visible anchor, when new rows arrive.
@@ -79,7 +83,7 @@ namespace NewsUI {
     $('news-items').innerHTML = rows.map(row => {
       const nextGroup = savedOnly ? 'Guardadas' : category ? categoryName(category) : row.categoryNames?.[0] || categoryName(row.categoryIds?.[0] || '');
       const heading = group !== nextGroup ? `<div class="list-group">${esc(nextGroup)}</div>` : ''; group = nextGroup;
-      return `${heading}<article class="news-row ${selection.id === row.id ? 'selected' : ''}" data-row="${esc(row.id)}"><button class="news-open" data-action="article" data-id="${esc(row.id)}" ${selection.id === row.id ? 'aria-current="true"' : ''}><span class="news-source">${esc(row.sourceName)}</span><h3>${esc(row.title)}</h3><span class="news-meta"><span>${esc(dateLabel(row))}</span><span>${row.contentKind === 'body' ? 'Texto disponible' : 'Extracto o enlace'}</span></span></button><button class="icon-button bookmark ${row.saved ? 'is-saved' : ''}" data-action="bookmark" data-id="${esc(row.id)}" aria-label="${row.saved ? 'Quitar de guardadas' : 'Guardar noticia'}: ${esc(row.title)}" aria-pressed="${row.saved}">${svg('save')}</button></article>`;
+      return `${heading}<article class="news-row ${selection.id === row.id ? 'selected' : ''}" data-row="${esc(row.id)}"><button class="news-open" data-action="article" data-id="${esc(row.id)}" ${selection.id === row.id ? 'aria-current="true"' : ''}><span class="news-source">${esc(row.sourceName)}</span><h3>${esc(row.title)}</h3>${row.followNames?.length ? `<span class="follow-names">${esc(row.followNames.join(' · '))}</span>` : ''}<span class="news-meta"><span>${esc(dateLabel(row))}</span><span>${row.contentKind === 'body' ? 'Texto disponible' : 'Extracto o enlace'}</span></span></button><button class="icon-button bookmark ${row.saved ? 'is-saved' : ''}" data-action="bookmark" data-id="${esc(row.id)}" aria-label="${row.saved ? 'Quitar de guardadas' : 'Guardar noticia'}: ${esc(row.title)}" aria-pressed="${row.saved}">${svg('save')}</button></article>`;
     }).join('');
     if (!rows.length) {
       const assigned = bootstrap.assignments.filter(a => !category || a.categoryId === category);
@@ -88,6 +92,7 @@ namespace NewsUI {
       const text = savedOnly ? 'Guarda una noticia desde cualquier sección. El texto disponible se conservará junto a su enlace.' : search ? 'Prueba otras palabras en esta sección.' : !enabled.length ? 'Agrega o activa fuentes desde Personalizar.' : 'Las fuentes se consultan automáticamente. Puedes revisar su estado y los filtros en Personalizar.';
       $('news-items').innerHTML = `<div class="empty" tabindex="-1"><h3>${title}</h3><p>${text}</p>${!savedOnly && !search ? '<button class="secondary" data-action="settings">Ver fuentes</button>' : ''}</div>`;
     }
+    if (!rows.length && followEmpty()) $('news-items').innerHTML = followEmpty();
     $('more').hidden = !cursor;
     const newAnchor = [...pane.querySelectorAll<HTMLElement>('[data-row]')].find(n => n.dataset.row === anchorID);
     pane.scrollTop = newAnchor ? NewsState.scrollAfterInsert(oldScroll, anchorTop, newAnchor.offsetTop) : oldScroll;
@@ -132,10 +137,10 @@ namespace NewsUI {
     }
     catch (e) { error(e); } finally { saving = false; }
   }
-  async function navigate(id: string, saved: boolean): Promise<void> { category = id; savedOnly = saved; search = ''; ($('search') as HTMLInputElement).value = ''; selection.invalidate(); renderEmptyReader(); rows = []; cursor = ''; renderList(); $('workspace').classList.remove('reading'); $('news-list').scrollTop = 0; await refresh(true); }
+  async function navigate(id: string, saved: boolean): Promise<void> { category = id; savedOnly = saved; followId = ''; mmoView = 'all'; search = ''; ($('search') as HTMLInputElement).value = ''; selection.invalidate(); renderEmptyReader(); rows = []; cursor = ''; renderList(); $('workspace').classList.remove('reading'); $('news-list').scrollTop = 0; await refresh(true); }
   async function loadMore(): Promise<void> {
     if (!cursor) return; const generation = refreshIntent.version, expected = cursor;
-    try { const page = await NewsAPI.call<NewsPage>('list', {categoryId: category, savedOnly, search, cursor, limit: 100}); if (!refreshIntent.isCurrent(generation) || expected !== cursor) return; const known = new Set(rows.map(r => r.id)); rows.push(...page.items.filter(r => !known.has(r.id))); cursor = page.nextCursor; renderList(); } catch (e) { error(e); }
+    try { const page = await NewsAPI.call<NewsPage>('list', {categoryId: category, savedOnly, search, ...currentFilters(), cursor, limit: 100}); if (!refreshIntent.isCurrent(generation) || expected !== cursor) return; const known = new Set(rows.map(r => r.id)); rows.push(...page.items.filter(r => !known.has(r.id))); cursor = page.nextCursor; renderList(); } catch (e) { error(e); }
   }
   function settingsTab(tab: string): void {
     document.querySelectorAll<HTMLElement>('[data-settings-panel]').forEach(p => p.hidden = p.dataset.settingsPanel !== tab);
@@ -148,7 +153,7 @@ namespace NewsUI {
     $('source-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sourceCategory ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
     $('feed-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     $('guardian-state').textContent = bootstrap.guardianConfigured ? 'Tu clave está configurada. No se muestra ni se devuelve a la interfaz.' : 'Opcional. La aplicación funciona con sus feeds sin esta clave.';
-    renderSources();
+    renderSources(); renderFollows();
     if (focus && !NewsState.restoreFocus($('settings'), focus)) $('new-category').focus();
   }
   function renderSources(): void {
@@ -156,11 +161,54 @@ namespace NewsUI {
     const expanded = new Set([...$('source-editor').querySelectorAll<HTMLDetailsElement>('details[open]')].map(el => el.closest<HTMLFormElement>('form')?.dataset.id));
     $('source-editor').innerHTML = bootstrap.sources.filter(s => filterMode !== 'enabled' || s.enabled).map(source => {
       const assignment = bootstrap.assignments.find(a => a.sourceId === source.id && a.categoryId === sourceCategory), status = bootstrap.statuses.find(s => s.sourceId === source.id);
-      const statusText = status?.errorCode ? statusLabel(status.errorCode) : status?.lastSuccessAt ? `Consultada ${relative(status.lastSuccessAt)}${status.latestPublishedAt ? ' · última publicación: ' + relative(status.latestPublishedAt) : ''}` : 'Pendiente de primera comprobación';
+      const statusText = status?.errorCode ? statusLabel(status.errorCode) : status?.lastSuccessAt ? `Consultada ${relative(status.lastSuccessAt)}${status.latestPublishedAt ? ' · última publicación: ' + relative(status.latestPublishedAt) : status.latestUpdatedAt ? ' · última actualización: ' + relative(status.latestUpdatedAt) : ''}` : 'Pendiente de primera comprobación';
       return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(categoryName(sourceCategory))}</label>${assignment ? sourceRules(source.id, assignment.rule, expanded.has(source.id)) : ''}</section>`;
     }).join('');
     if (focus && !NewsState.restoreFocus($('source-editor'), focus)) $('source-category').focus();
   }
+  function currentFilters(): {followId: string; mmoView: string} { return NewsState.followFilters(category, savedOnly, bootstrap.featureCategories || {}, bootstrap.follows || [], followId, mmoView); }
+  function renderFollowFilters(): void {
+    const f = currentFilters(); followId = f.followId;
+    const scope = !savedOnly && category ? Object.keys(bootstrap.featureCategories || {}).find(k => bootstrap.featureCategories[k] === category) : '';
+    const root = $('follow-filters'), focus = NewsState.captureFocus(root, document.activeElement);
+    root.hidden = !scope;
+    if (!scope) { root.innerHTML = ''; return; }
+    const follows = (bootstrap.follows || []).filter(p => p.enabled && p.scope === scope);
+    root.innerHTML = `${scope === 'mmos' ? `<label>Ver<select id="mmo-view"><option value="all" ${mmoView === 'all' ? 'selected' : ''}>Todo</option><option value="discover" ${mmoView === 'discover' ? 'selected' : ''}>Descubrir MMOs</option><option value="followed" ${mmoView === 'followed' ? 'selected' : ''}>Proyectos seguidos</option></select></label>` : ''}<label>Seguimiento<select id="follow-filter" ${mmoView === 'discover' && scope === 'mmos' ? 'disabled' : ''}><option value="">Todos</option>${follows.map(p => `<option value="${esc(p.id)}" ${p.id === followId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><button class="text-button" data-action="manage-follows">Gestionar seguimientos</button>`;
+    const profile = follows.find(p => p.id === followId);
+    if (profile?.coverage) root.innerHTML += `<p class="coverage-note">${esc(profile.coverage)}</p>`;
+    NewsState.restoreFocus(root, focus);
+  }
+  function followEmpty(): string {
+    const f = (bootstrap.follows || []).find(p => p.id === followId); if (!f || search || savedOnly) return '';
+    const ids = new Set(f.matchers.map(m => m.sourceId));
+    const enabled = bootstrap.sources.filter(s => ids.has(s.id) && s.enabled);
+    const states = bootstrap.statuses.filter(s => enabled.some(e => e.id === s.sourceId));
+    const errors = states.filter(s => s.errorCode);
+    const dates = states.flatMap(s => [s.latestPublishedAt, s.latestUpdatedAt]).filter((v): v is string => !!v).sort();
+    const latest = dates.at(-1);
+    const text = !ids.size ? 'Este seguimiento necesita una fuente y sus reglas.' : !enabled.length ? 'Sus fuentes están desactivadas o ya no existen.' : errors.length ? `${errors.length} fuente(s) tienen errores. Puedes revisar su estado en Personalizar.` : !states.some(s => s.lastSuccessAt) ? 'Esperando la primera consulta automática de sus fuentes.' : 'No hay noticias que coincidan en los últimos 30 días. Las fuentes se seguirán consultando automáticamente.';
+    return `<div class="empty"><h3>Sin novedades de ${esc(f.name)}</h3><p>${esc(text)}</p>${latest ? `<p>Última fecha informada por sus fuentes: ${esc(new Date(latest).toLocaleDateString('es-EC'))}.</p>` : ''}${f.coverage ? `<p>${esc(f.coverage)}</p>` : ''}${f.officialUrl ? `<button class="secondary" data-action="source-link" data-url="${esc(f.officialUrl)}">Visitar sitio oficial</button>` : ''}<button class="text-button" data-action="manage-follows">Revisar seguimiento</button></div>`;
+  }
+  function renderFollows(): void {
+    const root = $('follow-list'), focus = NewsState.captureFocus(root, document.activeElement);
+    root.innerHTML = (bootstrap.follows || []).map(f => `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="follow-toggle" data-id="${esc(f.id)}" ${f.enabled ? 'checked' : ''}><strong>${esc(f.name)}</strong></label><button class="secondary" data-action="edit-follow" data-id="${esc(f.id)}">Editar</button><button class="danger-text" data-action="delete-follow" data-id="${esc(f.id)}">Quitar</button></div><p class="help">${f.scope === 'games' ? 'Juegos' : 'MMOs'} · ${esc(f.platforms?.join(', '))} · ${f.matchers.length} reglas de fuente</p>${f.coverage ? `<p class="source-note">${esc(f.coverage)}</p>` : ''}</section>`).join('') || '<p>No tienes seguimientos. Agrega un juego o un proyecto MMO.</p>';
+    NewsState.restoreFocus(root, focus);
+  }
+  function matcherFields(m: {sourceId: string; rule: NewsRule}, index: number): string {
+    const fields: [keyof NewsRule,string][] = [['terms','Incluir palabras'],['excludeTerms','Excluir palabras'],['topics','Incluir etiquetas completas'],['excludeTopics','Excluir etiquetas completas'],['paths','Incluir secciones URL'],['excludePaths','Excluir secciones URL']];
+    return `<fieldset class="follow-matcher"><legend>Fuente ${index+1}</legend><label>Fuente<select name="source${index}"><option value="">Sin fuente (omitir regla)</option>${bootstrap.sources.map(s => `<option value="${esc(s.id)}" ${s.id === m.sourceId ? 'selected' : ''}>${esc(s.name)}${s.enabled ? '' : ' (desactivada)'}</option>`).join('')}</select></label><div class="rule-fields">${fields.map(([key,label]) => `<label>${label}<input name="${index}-${key}" value="${esc(m.rule[key]?.join(', ') || '')}" placeholder="Valores separados por comas"></label>`).join('')}</div></fieldset>`;
+  }
+  function editFollow(id = ''): void {
+    const f = (bootstrap.follows || []).find(p => p.id === id) || {id:'', name:'',scope:'games',enabled:true,platforms:['PC'],officialUrl:'',coverage:'',matchers:[]};
+    const ms = f.matchers.length ? f.matchers : [{sourceId:'',rule:{}}];
+    $('follow-editor').innerHTML = `<form class="follow-form" data-form="follow" data-id="${esc(f.id)}" data-count="${ms.length}"><h3>${id ? 'Editar seguimiento' : 'Nuevo seguimiento'}</h3><label>Nombre<input id="follow-name" name="name" value="${esc(f.name)}" maxlength="100" required></label><div class="rule-fields"><label>Sección<select name="scope"><option value="games" ${f.scope === 'games' ? 'selected' : ''}>Juegos</option><option value="mmos" ${f.scope === 'mmos' ? 'selected' : ''}>MMOs</option></select></label><label>Plataformas<input name="platforms" value="${esc(f.platforms?.join(', '))}" placeholder="PC, Android"></label></div><label>Sitio oficial<input type="url" name="officialUrl" value="${esc(f.officialUrl)}"></label><label>Nota de cobertura<input name="coverage" value="${esc(f.coverage || '')}"></label><label class="assignment"><input type="checkbox" name="enabled" ${f.enabled ? 'checked' : ''}>Seguimiento activo</label><p class="help">Cada fuente tiene sus propias reglas. Coincidir con una basta; las exclusiones prevalecen dentro de cada regla. Vacío incluye toda esa fuente. Para quitar una regla selecciona «Sin fuente».</p><div id="follow-matchers">${ms.map(matcherFields).join('')}</div><button class="text-button" type="button" data-action="add-matcher">Agregar otra fuente</button><div class="form-actions"><button class="primary" type="submit">Guardar seguimiento</button><button class="secondary" type="button" data-action="cancel-follow">Cancelar</button></div></form>`;
+    $('follow-name').focus();
+  }
+  async function filterChanged(): Promise<void> {
+    refreshIntent.invalidate(); selection.invalidate(); rows = []; cursor = ''; renderEmptyReader(); renderList(); $('news-list').scrollTop = 0; await refresh(true);
+  }
+
   function sourceRules(id: string, rule: NewsRule, expanded = false): string {
     const field = (name: keyof NewsRule, label: string, placeholder: string): string => `<label>${label}<input name="${name}" value="${esc(rule[name]?.join(', ') || '')}" placeholder="${placeholder}"></label>`;
     return `<form class="source-rules" data-form="rules" data-id="${esc(id)}"><div class="rule-fields">${field('terms', 'Incluir palabras', 'Ej.: anime, manga')}${field('excludeTerms', 'Excluir palabras', 'Ej.: quiz, lotería')}</div><details ${expanded ? 'open' : ''}><summary>Etiquetas del medio y secciones</summary><div class="rule-fields">${field('topics', 'Incluir etiquetas', 'Ej.: Anime, Manga')}${field('excludeTopics', 'Excluir etiquetas', 'Ej.: Games')}${field('paths', 'Incluir secciones de URL', 'Ej.: /actualidad/ecuador/')}${field('excludePaths', 'Excluir secciones de URL', 'Ej.: /opinion/')}</div></details><p class="rules-help">Se incluye si coincide con alguna palabra, etiqueta o sección. Las exclusiones prevalecen. Todo vacío incluye todas las noticias. Separa valores con comas; las etiquetas coinciden por nombre completo.</p><button class="secondary" type="submit">Aplicar selección</button></form>`;
@@ -171,6 +219,7 @@ namespace NewsUI {
     const values = new FormData(form); const button = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (button) button.disabled = true;
     try {
       switch (form.dataset.form) {
+        case 'follow': await NewsAPI.call('putFollow', NewsState.followValues(values, form.dataset.id || '', Number(form.dataset.count))); $('follow-editor').innerHTML = ''; await preferencesChanged(); toast('Seguimiento guardado'); break;
         case 'add-category': await NewsAPI.call('putCategory', {name: values.get('name')}); form.reset(); await preferencesChanged(); break;
         case 'rename-category': { const old = bootstrap.categories.find(c => c.id === form.dataset.id)!; await NewsAPI.call('putCategory', {...old, name: values.get('name')}); await preferencesChanged(); break; }
         case 'rules': await NewsAPI.call('setAssignment', {sourceId: form.dataset.id, categoryId: sourceCategory, rule: NewsState.selectionRule(values)}); await preferencesChanged(); toast('Filtro aplicado a las noticias disponibles'); break;
@@ -195,6 +244,12 @@ namespace NewsUI {
     const button = (event.target as Element).closest<HTMLElement>('[data-action]'); if (!button) return;
     try {
       switch (button.dataset.action) {
+        case 'manage-follows': await openSettings(); settingsTab('follows'); break;
+        case 'new-follow': editFollow(); break;
+        case 'edit-follow': editFollow(button.dataset.id); break;
+        case 'cancel-follow': $('follow-editor').innerHTML = ''; break;
+        case 'add-matcher': { const form = button.closest<HTMLFormElement>('form')!; const count = Number(form.dataset.count); if (count >= 50) throw new Error('Máximo 50 reglas de fuente.'); $('follow-matchers').insertAdjacentHTML('beforeend', matcherFields({sourceId:'',rule:{}},count)); form.dataset.count = String(count+1); break; }
+        case 'delete-follow': if (confirm('¿Quitar este seguimiento? Tus noticias guardadas se conservarán.')) { await NewsAPI.call('deleteFollow',{id:button.dataset.id}); $('follow-editor').innerHTML = ''; await preferencesChanged(); } break;
         case 'home': await navigate('', false); break;
         case 'saved': await navigate('', true); break;
         case 'category': await navigate(button.dataset.id || '', false); break;
@@ -217,6 +272,9 @@ namespace NewsUI {
   async function changed(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     try {
+      if (input.id === 'follow-filter') { followId = input.value; await filterChanged(); }
+      if (input.id === 'mmo-view') { mmoView = input.value; if (mmoView === 'discover') followId = ''; await filterChanged(); }
+      if (input.dataset.action === 'follow-toggle') { await NewsAPI.call('setFollowEnabled',{id:input.dataset.id,enabled:input.checked}); await preferencesChanged(); }
       if (input.id === 'source-category') { sourceCategory = input.value; renderSources(); }
       if (input.id === 'source-filter') { filterMode = input.value; renderSources(); }
       if (input.dataset.action === 'source-toggle') { await NewsAPI.call('setSourceEnabled', {id: input.dataset.id, enabled: input.checked}); await preferencesChanged(); }

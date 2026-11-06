@@ -13,3 +13,20 @@ test('selectionFormPreservesAllEditableFilterFields',()=>{
  const rule=JSON.parse(JSON.stringify(state().selectionRule(data)));
  assert.deepEqual(rule,{terms:['anime','manga'],excludeTerms:['quiz'],topics:['Anime','Manga'],excludeTopics:['Games'],paths:['/news/'],excludePaths:['/news/quizzes/']});
 });
+test('followFiltersStayScopedAndSurviveRefresh',()=>{
+ const ns=state(),roles={games:'g',mmos:'m'},f=[{id:'gw2',scope:'games',enabled:true},{id:'gw3',scope:'mmos',enabled:true}];
+ assert.deepEqual(JSON.parse(JSON.stringify(ns.followFilters('g',false,roles,f,'gw2','all'))),{followId:'gw2',mmoView:''});
+ assert.equal(ns.followFilters('m',false,roles,f,'gw2','discover').followId,'');
+ assert.equal(ns.followFilters('g',true,roles,f,'gw2','all').followId,'');
+ assert.equal(ns.followFilters('g',false,roles,[{...f[0],enabled:false}],'gw2','all').followId,'');
+ assert.equal(ns.followFilters('m',false,roles,f,'gw3','discover').followId,'');
+});
+test('followEditorSerializesEveryMatcherAndAllRuleFields',()=>{
+ const d=new FormData();d.set('name','My game');d.set('scope','games');d.set('enabled','on');d.set('officialUrl','https://example.com');d.set('platforms','PC, Android');d.set('source0','first');d.set('0-terms','game');d.set('0-excludeTopics','Streams');d.set('0-paths','/news/');d.set('0-excludePaths','/ads/');d.set('source1','second');d.set('1-topics','MMORPG');
+ const f=JSON.parse(JSON.stringify(state().followValues(d,'id',2)));
+ assert.equal(f.matchers.length,2);assert.deepEqual(f.platforms,['PC','Android']);assert.deepEqual(f.matchers[0].rule.excludePaths,['/ads/']);assert.deepEqual(f.matchers[0].rule.excludeTopics,['Streams']);assert.deepEqual(f.matchers[1].rule.topics,['MMORPG']);
+});
+test('publisherDayAndUpdatedDatesKeepTheirMeaning',()=>{
+ const ns=state();assert.deepEqual(JSON.parse(JSON.stringify(ns.articleDate({publishedAt:null,modifiedAt:'2026-09-14T00:00:00Z',firstSeenAt:'2026-11-06T15:00:00Z',datePrecision:'day'}))),{prefix:'Actualizada: ',stamp:'2026-09-14T00:00:00Z',day:true});
+ assert.equal(ns.articleDate({publishedAt:null,firstSeenAt:'seen'}).prefix,'Detectada: ');
+});
