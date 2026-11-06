@@ -115,8 +115,8 @@ func TestTranslatedMarkupIsSanitizedAndUsageIsLimited(t *testing.T) {
 		}
 		json.NewDecoder(r.Body).Decode(&in)
 		items := []map[string]string{}
-		for range in.Q {
-			items = append(items, map[string]string{"translatedText": `<p>Hola<script>alert(1)</script><a href="javascript:alert(1)">x</a></p>`})
+		for _, q := range in.Q {
+			items = append(items, map[string]string{"translatedText": strings.ReplaceAll(q, "Hello", "Hola") + `<script>alert(1)</script><a href="javascript:alert(1)">x</a>`})
 		}
 		json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"translations": items}})
 	}))
@@ -151,3 +151,45 @@ func (s *testServer) Client() *http.Client {
 	return &http.Client{Transport: handlerTransport{s.handler}}
 }
 func (s *testServer) Close() {}
+
+func TestIdentityTranslationPreservesContainersAcrossChunks(t *testing.T) {
+	cases := []struct {
+		name, body string
+		counts     map[string]int
+	}{
+		{"table", "<table><tbody><tr><td>" + strings.Repeat("alpha ", 520) + "</td><td>" + strings.Repeat("beta ", 620) + "</td></tr></tbody></table>", map[string]int{"<table>": 1, "<tr>": 1, "<td>": 2}},
+		{"ordered-list", "<ol>" + strings.Repeat("<li>"+strings.Repeat("word ", 340)+"</li>", 4) + "</ol>", map[string]int{"<ol>": 1, "<li>": 4}},
+		{"paragraph", "<p>" + strings.Repeat("café 日本語 😀 ", 1200) + "</p>", map[string]int{"<p>": 1}},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			db, _ := store.Open(filepath.Join(t.TempDir(), "news.db"))
+			defer db.Close()
+			server := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var q struct {
+					Q []string `json:"q"`
+				}
+				json.NewDecoder(r.Body).Decode(&q)
+				items := []map[string]string{}
+				for _, s := range q.Q {
+					items = append(items, map[string]string{"translatedText": s})
+				}
+				json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"translations": items}})
+			}))
+			s := New(db, server.Client(), func() (string, error) { return "fake", nil })
+			s.endpoint = server.URL
+			v, e := s.Translate(context.Background(), reader.View{Article: domain.Article{Title: "Title", URL: "https://example.com/" + tt.name, BodyHTML: tt.body}})
+			if e != nil {
+				t.Fatal(e)
+			}
+			for tag, want := range tt.counts {
+				if got := strings.Count(v.View.Article.BodyHTML, tag); got != want {
+					t.Errorf("%s count=%d expected=%d", tag, got, want)
+				}
+			}
+			if domain.PlainText(v.View.Article.BodyHTML) != domain.PlainText(tt.body) {
+				t.Fatal("text changed")
+			}
+		})
+	}
+}

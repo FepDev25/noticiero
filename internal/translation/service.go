@@ -13,7 +13,7 @@ import (
 	"mi-noticiero/internal/reader"
 	"mi-noticiero/internal/store"
 	"net/http"
-	"strings"
+	"reflect"
 	"time"
 	"unicode/utf8"
 )
@@ -51,7 +51,7 @@ func (s *Service) Translate(ctx context.Context, original reader.View) (Result, 
 		return Result{}, errors.New("traducción cancelada")
 	}
 	a := original.Article
-	raw, _ := json.Marshal([]string{"google-nmt-v2", "es", a.URL, a.Title, a.Excerpt, a.BodyHTML})
+	raw, _ := json.Marshal([]string{"google-nmt-v2-html2", "es", a.URL, a.Title, a.Excerpt, a.BodyHTML})
 	hash := fmt.Sprintf("%x", sha256.Sum256(raw))
 	if cached, e := s.db.GetTranslation(ctx, hash); e == nil {
 		return materialize(original, cached, true)
@@ -115,7 +115,11 @@ func (s *Service) Translate(ctx context.Context, original reader.View) (Result, 
 	if excerptIndex >= 0 {
 		t.Excerpt = domain.PlainText(translated[excerptIndex])
 	}
-	t.BodyHTML, e = reader.Sanitize(strings.Join(translated[bodyStart:], ""), a.URL)
+	joined, e := joinHTML(translated[bodyStart:])
+	if e != nil {
+		return Result{}, errors.New("no se pudo reconstruir la noticia traducida")
+	}
+	t.BodyHTML, e = reader.Sanitize(joined, a.URL)
 	if e != nil {
 		return Result{}, errors.New("no se pudo preparar el texto traducido")
 	}
@@ -182,7 +186,10 @@ func (s *Service) request(ctx context.Context, key string, q []string) ([]string
 	}
 	out := []string{}
 	lang := ""
-	for _, t := range data.Data.Translations {
+	for index, t := range data.Data.Translations {
+		if expected := markerSet(q[index]); len(expected) > 0 && !reflect.DeepEqual(expected, markerSet(t.Text)) {
+			return nil, "", errors.New("Google no conservó la estructura de la noticia; el original sigue disponible")
+		}
 		if t.Text == "" {
 			return nil, "", errors.New("Google devolvió una traducción vacía")
 		}

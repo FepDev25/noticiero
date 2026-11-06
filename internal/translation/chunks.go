@@ -5,6 +5,7 @@ import (
 	"errors"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -17,7 +18,9 @@ func splitHTML(raw string, max int) ([]string, error) {
 		return nil, e
 	}
 	out := []string{}
+	next := 0
 	for _, n := range nodes {
+		markNodes(n, &next)
 		parts, e := splitNode(n, max)
 		if e != nil {
 			return nil, e
@@ -103,4 +106,103 @@ func splitNode(n *html.Node, max int) ([]string, error) {
 	}
 	flush()
 	return out, nil
+}
+
+const markerAttribute = "data-mi-translation-node"
+
+func markerID(n *html.Node) string {
+	for _, a := range n.Attr {
+		if a.Key == markerAttribute {
+			return a.Val
+		}
+	}
+	return ""
+}
+func markNodes(n *html.Node, next *int) {
+	if n.Type == html.ElementNode {
+		*next++
+		n.Attr = append(n.Attr, html.Attribute{Key: markerAttribute, Val: strconv.Itoa(*next)})
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		markNodes(c, next)
+	}
+}
+func fragmentNodes(raw string) ([]*html.Node, error) {
+	return html.ParseFragment(strings.NewReader(raw), &html.Node{Type: html.ElementNode, Data: "div", DataAtom: atom.Div})
+}
+func markerSet(raw string) map[string]int {
+	nodes, e := fragmentNodes(raw)
+	out := map[string]int{}
+	if e != nil {
+		return out
+	}
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		if id := markerID(n); id != "" {
+			out[n.Data+":"+id]++
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
+		}
+	}
+	for _, n := range nodes {
+		walk(n)
+	}
+	return out
+}
+
+// A split ancestor is represented in multiple requests. Merge only copies of
+// that exact original node, so list numbering, rows, cells and paragraphs survive.
+func joinHTML(parts []string) (string, error) {
+	nodes, e := fragmentNodes(strings.Join(parts, ""))
+	if e != nil {
+		return "", e
+	}
+	root := &html.Node{Type: html.ElementNode, Data: "div"}
+	for _, n := range nodes {
+		root.AppendChild(n)
+	}
+	mergeFragments(root)
+	var clean func(*html.Node)
+	clean = func(n *html.Node) {
+		attrs := n.Attr[:0]
+		for _, a := range n.Attr {
+			if a.Key != markerAttribute {
+				attrs = append(attrs, a)
+			}
+		}
+		n.Attr = attrs
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			clean(c)
+		}
+	}
+	clean(root)
+	var b strings.Builder
+	for c := root.FirstChild; c != nil; c = c.NextSibling {
+		b.WriteString(render(c))
+	}
+	return b.String(), nil
+}
+func mergeFragments(parent *html.Node) {
+	for n := parent.FirstChild; n != nil; {
+		next := n.NextSibling
+		candidate := next
+		for candidate != nil && candidate.Type == html.TextNode && strings.TrimSpace(candidate.Data) == "" {
+			candidate = candidate.NextSibling
+		}
+		if candidate != nil && n.Type == html.ElementNode && candidate.Data == n.Data && markerID(n) != "" && markerID(candidate) == markerID(n) {
+			for n.NextSibling != candidate {
+				parent.RemoveChild(n.NextSibling)
+			}
+			for candidate.FirstChild != nil {
+				c := candidate.FirstChild
+				candidate.RemoveChild(c)
+				n.AppendChild(c)
+			}
+			parent.RemoveChild(candidate)
+			continue
+		}
+		mergeFragments(n)
+		n = next
+	}
 }
