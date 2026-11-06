@@ -53,6 +53,7 @@ func TestExtractPrefersCompleteRSSAndRejectsUnsafeOrIncompleteBodies(t *testing.
 		t.Fatal(got, e)
 	}
 	cases := []struct{ url, body, kind, html string }{
+		{"https://example.com/a", full + "<p><a href='/full'>Continue reading…</a></p>", "body", ""},
 		{"https://www.bbc.com/mundo/live/test", full, "body", ""},
 		{"https://www.theguardian.com/football/live/test", full, "body", ""},
 		{"https://www.bbc.com/mundo/articles/test", "", "excerpt", "<main><p>Solo un extracto.</p></main>"},

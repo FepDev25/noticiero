@@ -37,7 +37,7 @@ func (d *DB) NewspaperCandidates(ctx context.Context, selection domain.Newspaper
 	if len(filters) == 0 {
 		filters = append(filters, "EXISTS(SELECT 1 FROM article_categories ac WHERE ac.article_id=a.id)")
 	}
-	query := `SELECT a.data,coalesce((SELECT min(coalesce(p.rank,c.rank)) FROM article_categories ac JOIN categories c ON c.id=ac.category_id LEFT JOIN category_parents cp ON cp.category_id=c.id LEFT JOIN categories p ON p.id=cp.parent_id WHERE ac.article_id=a.id),999) AS priority FROM articles a WHERE EXISTS(SELECT 1 FROM article_sources ax JOIN sources sx ON sx.id=ax.source_id WHERE ax.article_id=a.id AND json_extract(sx.data,'$.enabled')=1) AND (` + strings.Join(filters, " OR ") + `) ORDER BY priority ASC,a.published DESC,a.id ASC LIMIT ?`
+	query := `WITH candidates AS (SELECT a.data,a.published AS stamp,a.id AS article_id,coalesce((SELECT min(coalesce(p.rank,c.rank)) FROM article_categories ac JOIN categories c ON c.id=ac.category_id LEFT JOIN category_parents cp ON cp.category_id=c.id LEFT JOIN categories p ON p.id=cp.parent_id WHERE ac.article_id=a.id),999) AS priority FROM articles a WHERE EXISTS(SELECT 1 FROM article_sources ax JOIN sources sx ON sx.id=ax.source_id WHERE ax.article_id=a.id AND json_extract(sx.data,'$.enabled')=1) AND (` + strings.Join(filters, " OR ") + `)), balanced AS (SELECT *,row_number() OVER(PARTITION BY priority ORDER BY stamp DESC,article_id ASC) AS slot FROM candidates) SELECT data,priority FROM balanced ORDER BY slot ASC,priority ASC LIMIT ?`
 	args = append(args, limit)
 	rows, e := d.sql.Query(query, args...)
 	if e != nil {

@@ -114,6 +114,26 @@ func enoughBody(raw string) bool {
 	})
 	return paragraphs >= 2
 }
+
+func completeRSS(raw string) bool {
+	if !enoughBody(raw) {
+		return false
+	}
+	root, _ := html.Parse(strings.NewReader(raw))
+	truncated := false
+	visit(root, func(n *html.Node) {
+		if !element(n, "a") {
+			return
+		}
+		text := domain.Fold(nodeText(n))
+		for _, marker := range []string{"continue reading", "read more", "leer mas", "seguir leyendo", "continua leyendo", "sigue leyendo", "suscribete para"} {
+			if strings.HasPrefix(text, marker) {
+				truncated = true
+			}
+		}
+	})
+	return !truncated
+}
 func promo(s string) bool {
 	return strings.HasPrefix(s, "También puedes seguirnos en") || strings.HasPrefix(s, "Y no olvides suscribirte aquí a nuestro newsletter")
 }
@@ -212,7 +232,7 @@ func Extract(a domain.Article, raw []byte) (Extracted, error) {
 		feed, _ := html.Parse(strings.NewReader(a.BodyHTML))
 		readMedia(&out, feed, a.URL)
 	}
-	if a.ContentKind == "body" && enoughBody(a.BodyHTML) {
+	if a.ContentKind == "body" && completeRSS(a.BodyHTML) {
 		out.BodyHTML, e = reader.Sanitize(a.BodyHTML, a.URL)
 		out.Method = "rss"
 	} else if scope != nil {

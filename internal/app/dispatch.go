@@ -36,15 +36,19 @@ func (s *Service) Dispatch(raw string) string {
 }
 func (s *Service) call(r Request) (any, error) {
 	var args struct {
-		ContentHash string    `json:"contentHash"`
-		ID          domain.ID `json:"id"`
-		FromSaved   bool      `json:"fromSaved"`
-		URL         string    `json:"url"`
-		Enabled     bool      `json:"enabled"`
-		SourceID    domain.ID `json:"sourceId"`
-		CategoryID  domain.ID `json:"categoryId"`
-		Ref         string    `json:"ref"`
-		Value       string    `json:"value"`
+		EditionID   domain.ID                 `json:"editionId"`
+		ImageKey    string                    `json:"imageKey"`
+		Token       string                    `json:"token"`
+		Selection   domain.NewspaperSelection `json:"selection"`
+		ContentHash string                    `json:"contentHash"`
+		ID          domain.ID                 `json:"id"`
+		FromSaved   bool                      `json:"fromSaved"`
+		URL         string                    `json:"url"`
+		Enabled     bool                      `json:"enabled"`
+		SourceID    domain.ID                 `json:"sourceId"`
+		CategoryID  domain.ID                 `json:"categoryId"`
+		Ref         string                    `json:"ref"`
+		Value       string                    `json:"value"`
 	}
 	if len(r.Args) > 0 && string(r.Args) != "null" {
 		if e := json.Unmarshal(r.Args, &args); e != nil {
@@ -52,6 +56,29 @@ func (s *Service) call(r Request) (any, error) {
 		}
 	}
 	switch r.Method {
+	case "newspaperCreate":
+		return s.CreateNewspaper(args.Token, args.Selection)
+	case "newspaperCancel":
+		s.CancelNewspaper(args.Token)
+		return nil, nil
+	case "newspaperList":
+		return s.DB.ListEditions(s.ctx)
+	case "newspaperGet":
+		return s.DB.GetEdition(s.ctx, args.ID)
+	case "newspaperKeep":
+		return nil, s.DB.KeepEdition(s.ctx, args.ID, args.Enabled)
+	case "newspaperDelete":
+		return nil, s.DB.DeleteEdition(s.ctx, args.ID)
+	case "newspaperImage":
+		return s.DB.EditionImage(s.ctx, args.ID, args.ImageKey)
+	case "newspaperSave":
+		e := s.DB.SaveEditionArticle(s.ctx, args.EditionID, args.ID)
+		if e == nil {
+			s.changed()
+		}
+		return nil, e
+	case "newspaperTranslate":
+		return s.TranslateNewspaper(args.EditionID, args.ID, args.ContentHash)
 	case "bootstrap":
 		return s.Bootstrap()
 	case "list":

@@ -2,10 +2,43 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"mi-noticiero/internal/domain"
 	"testing"
 	"time"
 )
+
+func TestNewspaperCandidateBudgetDoesNotStarveOtherSelectedSections(t *testing.T) {
+	db, _ := testDB(t)
+	ctx := context.Background()
+	s := seed(t, db)
+	now := time.Now()
+	entries := []domain.Entry{}
+	for n := 0; n < 20; n++ {
+		entries = append(entries, domain.Entry{ExternalID: fmt.Sprint(n), Article: domain.Article{Title: fmt.Sprint(n), URL: fmt.Sprintf("https://example.com/ec/%d", n)}})
+	}
+	if e := db.Ingest(ctx, s, domain.FetchResult{CheckedAt: now, Entries: entries}); e != nil {
+		t.Fatal(e)
+	}
+	db.PutCategory(ctx, domain.Category{ID: "world", Name: "Mundo", Rank: 1})
+	other := s
+	other.ID = "world-source"
+	other.PublisherID = "world-publisher"
+	db.PutSource(ctx, other)
+	db.SetAssignment(ctx, domain.Assignment{SourceID: other.ID, CategoryID: "world"})
+	db.Ingest(ctx, other, domain.FetchResult{CheckedAt: now, Entries: []domain.Entry{{Article: domain.Article{Title: "World", URL: "https://example.com/world-story"}}}})
+	got, e := db.NewspaperCandidates(ctx, domain.NewspaperSelection{CategoryIDs: []domain.ID{"ecuador", "world"}}, 4)
+	if e != nil {
+		t.Fatal(e)
+	}
+	found := false
+	for _, c := range got {
+		found = found || c.Article.Title == "World"
+	}
+	if !found {
+		t.Fatal("busy first category starved another selected section")
+	}
+}
 
 func TestEditionSurvivesPruneUpdatesAndRestart(t *testing.T) {
 	db, path := testDB(t)

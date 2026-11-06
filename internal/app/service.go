@@ -34,21 +34,24 @@ type Bootstrap struct {
 	GuardianConfigured    bool                    `json:"guardianConfigured"`
 }
 type Service struct {
-	configDir   string
-	translator  *translation.Service
-	DB          *store.DB
-	ctx         context.Context
-	cancel      context.CancelFunc
-	credentials *config.Credentials
-	reader      *reader.Service
-	runner      *syncer.Scheduler
-	client      *http.Client
-	mu          sync.Mutex
-	revision    uint64
-	onEvent     func(syncer.Event)
-	once        sync.Once
-	closeOnce   sync.Once
-	closeErr    error
+	newspaperMu     sync.Mutex
+	newspaperToken  string
+	newspaperCancel context.CancelFunc
+	configDir       string
+	translator      *translation.Service
+	DB              *store.DB
+	ctx             context.Context
+	cancel          context.CancelFunc
+	credentials     *config.Credentials
+	reader          *reader.Service
+	runner          *syncer.Scheduler
+	client          *http.Client
+	mu              sync.Mutex
+	revision        uint64
+	onEvent         func(syncer.Event)
+	once            sync.Once
+	closeOnce       sync.Once
+	closeErr        error
 }
 
 func New(paths platform.AppPaths, c catalog.Catalog, client *http.Client) (*Service, error) {
