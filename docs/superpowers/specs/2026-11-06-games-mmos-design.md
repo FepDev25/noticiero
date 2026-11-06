@@ -1,6 +1,6 @@
 # Juegos seguidos y descubrimiento de MMOs
 
-Estado: propuesta concreta para aprobación de diseño. Fecha: 6 de noviembre de 2026.
+Estado: aprobado por el usuario, con plan y ejecución directa autorizados en esta sesión. Fecha: 6 de noviembre de 2026.
 
 Revisión de viabilidad: un revisor independiente leyó el diseño y no encontró decisiones importantes pendientes para poder planificarlo.
 
