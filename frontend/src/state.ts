@@ -1,4 +1,17 @@
 namespace NewsState {
+  export function categoryTree(categories: NewsCategory[]): {category: NewsCategory; children: NewsCategory[]}[] {
+    const sorted = [...categories].sort((a,b) => a.rank-b.rank || a.id.localeCompare(b.id));
+    return sorted.filter(c => !c.parentId || !categories.some(p => p.id === c.parentId)).map(category => ({category, children: sorted.filter(c => c.parentId === category.id)}));
+  }
+  export function categoryLabel(categories: NewsCategory[], id: string): string {
+    const c = categories.find(c => c.id === id), parent = categories.find(p => p.id === c?.parentId);
+    return c ? (parent ? parent.name + ' / ' : '') + c.name : id;
+  }
+  export function categoryParents(categories: NewsCategory[], id: string): NewsCategory[] { return categoryTree(categories).map(b => b.category).filter(c => c.id !== id); }
+  export function expandCategory(categories: NewsCategory[], id: string, collapsed: Set<string>): void {
+    const parent = categories.find(c => c.id === id)?.parentId; if (parent) collapsed.delete(parent);
+  }
+
   export function followFilters(category: string, saved: boolean, roles: Record<string,string>, follows: NewsFollow[], id: string, view: string): {followId: string; mmoView: string} {
     const scope = !saved && category ? Object.keys(roles).find(k => roles[k] === category) : '';
     return {followId: scope && !(scope === 'mmos' && view === 'discover') && follows.some(f => f.id === id && f.enabled && f.scope === scope) ? id : '', mmoView: scope === 'mmos' ? (['discover','followed'].includes(view) ? view : '') : ''};

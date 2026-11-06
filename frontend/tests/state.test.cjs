@@ -33,3 +33,13 @@ test('publisherDayAndUpdatedDatesKeepTheirMeaning',()=>{
 test('defaultMMOViewUsesTheBackendUnfilteredValue',()=>{
  assert.equal(state().followFilters('m',false,{mmos:'m'},[],'','all').mmoView,'');
 });
+test('categoryTreeKeepsSubsectionsBelowTheirParent',()=>{
+ const cats=[{id:'sports',name:'Deportes',rank:3},{id:'anime',name:'Anime',rank:4},{id:'games',name:'Juegos',rank:5},{id:'mmos',name:'MMOs',rank:6,parentId:'games'},{id:'chelsea',name:'Chelsea FC',rank:7,parentId:'sports'}];
+ const tree=state().categoryTree(cats);assert.deepEqual(JSON.parse(JSON.stringify(tree.map(b=>[b.category.id,b.children.map(c=>c.id)]))),[['sports',['chelsea']],['anime',[]],['games',['mmos']]]);
+ assert.equal(state().categoryLabel(cats,'chelsea'),'Deportes / Chelsea FC');
+ assert.deepEqual(JSON.parse(JSON.stringify(state().categoryParents(cats,'games').map(c=>c.id))),['sports','anime']);
+});
+test('navigatingToChildOpensItsBranchWithoutChangingOtherCollapsedBranches',()=>{
+ const cats=[{id:'games',name:'Juegos',rank:5},{id:'sports',name:'Deportes',rank:3},{id:'mmos',name:'MMOs',rank:6,parentId:'games'}];const closed=new Set(['games','sports']);
+ state().expandCategory(cats,'mmos',closed);assert.equal(closed.has('games'),false);assert.equal(closed.has('sports'),true);
+});

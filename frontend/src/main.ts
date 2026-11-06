@@ -1,4 +1,5 @@
 namespace NewsUI {
+  const collapsedCategories = new Set<string>();
   const selection = new NewsState.Selection<NewsView>();
   const refreshIntent = new NewsState.RefreshIntent();
   let bootstrap: NewsBootstrap = {follows: [], featureCategories: {}, categories: [], sources: [], statuses: [], assignments: [], revision: 0, guardianConfigured: false};
@@ -38,11 +39,26 @@ namespace NewsUI {
     $('sync-indicator').classList.toggle('has-error', failures > 0);
     $('source-summary').textContent = `${enabled.length} fuentes activas · español e inglés`;
   }
+  function navigationCategory(c: NewsCategory, child = false): string {
+    return `<button class="nav-item ${child ? 'nav-subsection' : ''} ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(child ? 'news' : c.rank < 2 ? 'globe' : 'topic')}<span>${esc(c.name)}</span></button>`;
+  }
+  function categoryBranches(): string {
+    return NewsState.categoryTree(bootstrap.categories).map(branch => {
+      const c = branch.category;
+      if (!branch.children.length) return navigationCategory(c);
+      const expanded = !collapsedCategories.has(c.id), activeChild = !savedOnly && branch.children.some(child => child.id === category);
+      return `<div class="nav-branch"><div class="nav-parent ${activeChild ? 'has-active-child' : ''}">${navigationCategory(c)}<button class="icon-button section-disclosure" data-action="category-toggle" data-id="${esc(c.id)}" aria-expanded="${expanded}" aria-controls="subcategories-${esc(c.id)}" aria-label="${expanded ? 'Contraer' : 'Mostrar'} subsecciones de ${esc(c.name)}">${svg('chevron')}</button></div><div class="nav-children" id="subcategories-${esc(c.id)}" ${expanded ? '' : 'hidden'}>${branch.children.map(child => navigationCategory(child, true)).join('')}</div></div>`;
+    }).join('');
+  }
+  function parentOptions(id = '', selected = ''): string {
+    return `<option value="">Categoría principal</option>` + NewsState.categoryParents(bootstrap.categories,id).map(c => `<option value="${esc(c.id)}" ${c.id === selected ? 'selected' : ''}>${esc(NewsState.categoryLabel(bootstrap.categories,c.id))}</option>`).join('');
+  }
+
   function renderNavigation(): void {
     const focus = NewsState.captureFocus($('navigation'), document.activeElement);
-    $('navigation').innerHTML = `<button class="nav-item ${!category && !savedOnly ? 'active' : ''}" data-action="home" ${!category && !savedOnly ? 'aria-current="page"' : ''}>${svg('home')}<span>Portada</span></button><button class="nav-item ${savedOnly ? 'active' : ''}" data-action="saved" ${savedOnly ? 'aria-current="page"' : ''}>${svg('save')}<span>Guardadas</span></button><p class="nav-label">Tus temas</p>` + bootstrap.categories.map(c => `<button class="nav-item ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(c.rank < 2 ? 'globe' : 'topic')}<span>${esc(c.name)}</span></button>`).join('');
+    $('navigation').innerHTML = `<button class="nav-item ${!category && !savedOnly ? 'active' : ''}" data-action="home" ${!category && !savedOnly ? 'aria-current="page"' : ''}>${svg('home')}<span>Portada</span></button><button class="nav-item ${savedOnly ? 'active' : ''}" data-action="saved" ${savedOnly ? 'aria-current="page"' : ''}>${svg('save')}<span>Guardadas</span></button><p class="nav-label">Tus temas</p>` + categoryBranches();
     $('section-title').textContent = savedOnly ? 'Guardadas' : category ? categoryName(category) : 'Tu portada';
-    $('section-description').textContent = savedOnly ? 'Tus copias y enlaces para después' : category ? 'Noticias de las fuentes que elegiste' : 'Ecuador, el mundo y lo que te interesa';
+    $('section-description').textContent = savedOnly ? 'Tus copias y enlaces para después' : category ? (bootstrap.categories.find(c => c.id === category)?.parentId ? NewsState.categoryLabel(bootstrap.categories,category) + ' · Noticias de tus fuentes' : 'Noticias de las fuentes que elegiste') : 'Ecuador, el mundo y lo que te interesa';
     updateStatus(); renderFollowFilters();
     NewsState.restoreFocus($('navigation'), focus);
   }
@@ -115,7 +131,7 @@ namespace NewsUI {
     const focus = NewsState.captureFocus($('reader'), document.activeElement);
     const a = view.article, row = rows.find(r => r.id === a.id); const isSaved = savedOnly || !!row?.saved;
     $('reader-actions').innerHTML = `<button class="secondary ${isSaved ? 'pressed' : ''}" data-action="bookmark" data-id="${esc(a.id)}" aria-pressed="${isSaved}">${svg(isSaved ? 'check' : 'save')}${isSaved ? 'Guardada' : 'Guardar'}</button><button class="secondary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir original</button>`;
-    $('reader-content').innerHTML = `<article class="reader-article"><div class="article-category">${esc(savedOnly ? 'Guardada' : category ? categoryName(category) : row?.categoryNames?.[0] || 'Noticias')}</div><h1>${esc(a.title)}</h1><div class="article-byline">${esc(view.sourceName)}<br><time title="${esc(a.publishedAt || a.firstSeenAt)}">${esc(dateLabel(a))}</time>${a.language ? ` · ${esc(a.language)}` : ''}</div>${a.bodyHtml ? `<div class="article-body">${a.bodyHtml}</div>` : `<div class="external-reading"><h2>Continúa en el sitio original</h2>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}<p>Esta noticia no tiene una copia del artículo disponible. Puedes guardar el enlace y abrirlo en tu navegador.</p><button class="primary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir sitio original</button></div>`}<p class="article-notice">${esc(view.notice)}</p></article>`;
+    $('reader-content').innerHTML = `<article class="reader-article"><div class="article-category">${esc(savedOnly ? 'Guardada' : category ? NewsState.categoryLabel(bootstrap.categories,category) : row?.categoryNames?.[0] || 'Noticias')}</div><h1>${esc(a.title)}</h1><div class="article-byline">${esc(view.sourceName)}<br><time title="${esc(a.publishedAt || a.firstSeenAt)}">${esc(dateLabel(a))}</time>${a.language ? ` · ${esc(a.language)}` : ''}</div>${a.bodyHtml ? `<div class="article-body">${a.bodyHtml}</div>` : `<div class="external-reading"><h2>Continúa en el sitio original</h2>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}<p>Esta noticia no tiene una copia del artículo disponible. Puedes guardar el enlace y abrirlo en tu navegador.</p><button class="primary" data-action="original" data-id="${esc(a.id)}">${svg('out')}Abrir sitio original</button></div>`}<p class="article-notice">${esc(view.notice)}</p></article>`;
     NewsState.restoreFocus($('reader'), focus);
   }
   async function toggleSaved(id: string): Promise<void> {
@@ -137,7 +153,7 @@ namespace NewsUI {
     }
     catch (e) { error(e); } finally { saving = false; }
   }
-  async function navigate(id: string, saved: boolean): Promise<void> { category = id; savedOnly = saved; followId = ''; mmoView = 'all'; search = ''; ($('search') as HTMLInputElement).value = ''; selection.invalidate(); renderEmptyReader(); rows = []; cursor = ''; renderList(); $('workspace').classList.remove('reading'); $('news-list').scrollTop = 0; await refresh(true); }
+  async function navigate(id: string, saved: boolean): Promise<void> { category = id; savedOnly = saved; NewsState.expandCategory(bootstrap.categories, id, collapsedCategories); followId = ''; mmoView = 'all'; search = ''; ($('search') as HTMLInputElement).value = ''; selection.invalidate(); renderEmptyReader(); rows = []; cursor = ''; renderList(); $('workspace').classList.remove('reading'); $('news-list').scrollTop = 0; await refresh(true); }
   async function loadMore(): Promise<void> {
     if (!cursor) return; const generation = refreshIntent.version, expected = cursor;
     try { const page = await NewsAPI.call<NewsPage>('list', {categoryId: category, savedOnly, search, ...currentFilters(), cursor, limit: 100}); if (!refreshIntent.isCurrent(generation) || expected !== cursor) return; const known = new Set(rows.map(r => r.id)); rows.push(...page.items.filter(r => !known.has(r.id))); cursor = page.nextCursor; renderList(); } catch (e) { error(e); }
@@ -148,10 +164,12 @@ namespace NewsUI {
   }
   function renderSettings(): void {
     const focus = NewsState.captureFocus($('settings'), document.activeElement);
-    $('topic-editor').innerHTML = bootstrap.categories.map(c => `<form class="topic-edit" data-form="rename-category" data-id="${esc(c.id)}"><label class="sr-only" for="category-${esc(c.id)}">Nombre de categoría</label><input id="category-${esc(c.id)}" name="name" value="${esc(c.name)}" required maxlength="100"><button class="secondary" type="submit">Renombrar</button><button class="danger-text" type="button" data-action="delete-category" data-id="${esc(c.id)}">Quitar</button></form>`).join('') || '<p>No tienes categorías. Crea la primera para empezar.</p>';
+    $('topic-editor').innerHTML = NewsState.categoryTree(bootstrap.categories).flatMap(b => [b.category,...b.children]).map(c => `<form class="topic-edit" data-form="rename-category" data-id="${esc(c.id)}"><label class="sr-only" for="category-${esc(c.id)}">Nombre de categoría</label><input id="category-${esc(c.id)}" name="name" value="${esc(c.name)}" required maxlength="100"><label class="sr-only" for="parent-${esc(c.id)}">Sección principal de ${esc(c.name)}</label><select id="parent-${esc(c.id)}" name="parentId" aria-label="Sección principal de ${esc(c.name)}" ${bootstrap.categories.some(child => child.parentId === c.id) ? 'disabled title="Esta categoría ya tiene subsecciones"' : ''}>${parentOptions(c.id,c.parentId || '')}</select><button class="secondary" type="submit">Guardar</button><button class="danger-text" type="button" data-action="delete-category" data-id="${esc(c.id)}">Quitar</button></form>`).join('') || '<p>No tienes categorías. Crea la primera para empezar.</p>';
+    const selectedParent = ($('new-category-parent') as HTMLSelectElement).value;
+    $('new-category-parent').innerHTML = parentOptions('',selectedParent);
     if (!bootstrap.categories.some(c => c.id === sourceCategory)) sourceCategory = bootstrap.categories[0]?.id || '';
-    $('source-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sourceCategory ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-    $('feed-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    $('source-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sourceCategory ? 'selected' : ''}>${esc(NewsState.categoryLabel(bootstrap.categories,c.id))}</option>`).join('');
+    $('feed-category').innerHTML = bootstrap.categories.map(c => `<option value="${esc(c.id)}">${esc(NewsState.categoryLabel(bootstrap.categories,c.id))}</option>`).join('');
     $('guardian-state').textContent = bootstrap.guardianConfigured ? 'Tu clave está configurada. No se muestra ni se devuelve a la interfaz.' : 'Opcional. La aplicación funciona con sus feeds sin esta clave.';
     renderSources(); renderFollows();
     if (focus && !NewsState.restoreFocus($('settings'), focus)) $('new-category').focus();
@@ -162,7 +180,7 @@ namespace NewsUI {
     $('source-editor').innerHTML = bootstrap.sources.filter(s => filterMode !== 'enabled' || s.enabled).map(source => {
       const assignment = bootstrap.assignments.find(a => a.sourceId === source.id && a.categoryId === sourceCategory), status = bootstrap.statuses.find(s => s.sourceId === source.id);
       const statusText = status?.errorCode ? statusLabel(status.errorCode) : status?.lastSuccessAt ? `Consultada ${relative(status.lastSuccessAt)}${status.latestPublishedAt ? ' · última publicación: ' + relative(status.latestPublishedAt) : status.latestUpdatedAt ? ' · última actualización: ' + relative(status.latestUpdatedAt) : ''}` : 'Pendiente de primera comprobación';
-      return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(categoryName(sourceCategory))}</label>${assignment ? sourceRules(source.id, assignment.rule, expanded.has(source.id)) : ''}</section>`;
+      return `<section class="source-card"><div class="source-head"><label><input type="checkbox" data-action="source-toggle" data-id="${esc(source.id)}" ${source.enabled ? 'checked' : ''}><strong>${esc(source.name)}</strong></label><button class="text-button" data-action="source-link" data-url="${esc(source.url)}">Visitar</button></div><p class="source-state ${status?.errorCode ? 'source-error' : ''}">${esc(statusText)}</p>${source.note ? `<p class="source-note">${esc(source.note)}</p>` : ''}<label class="assignment"><input type="checkbox" data-action="assignment-toggle" data-id="${esc(source.id)}" ${assignment ? 'checked' : ''} ${!sourceCategory ? 'disabled' : ''}>Incluir en ${esc(NewsState.categoryLabel(bootstrap.categories,sourceCategory))}</label>${assignment ? sourceRules(source.id, assignment.rule, expanded.has(source.id)) : ''}</section>`;
     }).join('');
     if (focus && !NewsState.restoreFocus($('source-editor'), focus)) $('source-category').focus();
   }
@@ -220,8 +238,8 @@ namespace NewsUI {
     try {
       switch (form.dataset.form) {
         case 'follow': await NewsAPI.call('putFollow', NewsState.followValues(values, form.dataset.id || '', Number(form.dataset.count))); $('follow-editor').innerHTML = ''; await preferencesChanged(); toast('Seguimiento guardado'); break;
-        case 'add-category': await NewsAPI.call('putCategory', {name: values.get('name')}); form.reset(); await preferencesChanged(); break;
-        case 'rename-category': { const old = bootstrap.categories.find(c => c.id === form.dataset.id)!; await NewsAPI.call('putCategory', {...old, name: values.get('name')}); await preferencesChanged(); break; }
+        case 'add-category': await NewsAPI.call('putCategory', {name: values.get('name'), parentId: values.get('parentId') || ''}); form.reset(); await preferencesChanged(); break;
+        case 'rename-category': { const old = bootstrap.categories.find(c => c.id === form.dataset.id)!; await NewsAPI.call('putCategory', {...old, name: values.get('name'), parentId: values.get('parentId') ?? old.parentId ?? ''}); await preferencesChanged(); break; }
         case 'rules': await NewsAPI.call('setAssignment', {sourceId: form.dataset.id, categoryId: sourceCategory, rule: NewsState.selectionRule(values)}); await preferencesChanged(); toast('Filtro aplicado a las noticias disponibles'); break;
         case 'add-feed': {
           const url = String(values.get('url') || ''), categoryId = String(values.get('categoryId') || '');
@@ -252,6 +270,7 @@ namespace NewsUI {
         case 'delete-follow': if (confirm('¿Quitar este seguimiento? Tus noticias guardadas se conservarán.')) { await NewsAPI.call('deleteFollow',{id:button.dataset.id}); $('follow-editor').innerHTML = ''; await preferencesChanged(); } break;
         case 'home': await navigate('', false); break;
         case 'saved': await navigate('', true); break;
+        case 'category-toggle': { const id = button.dataset.id!; if (collapsedCategories.has(id)) collapsedCategories.delete(id); else collapsedCategories.add(id); renderNavigation(); break; }
         case 'category': await navigate(button.dataset.id || '', false); break;
         case 'article': await openArticle(button.dataset.id!); break;
         case 'bookmark': await toggleSaved(button.dataset.id!); break;
@@ -263,7 +282,7 @@ namespace NewsUI {
         case 'more': await loadMore(); break;
         case 'back-list': $('workspace').classList.remove('reading'); break;
         case 'theme': document.documentElement.classList.toggle('dark'); button.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark'))); break;
-        case 'delete-category': if (confirm(`¿Quitar «${categoryName(button.dataset.id!)}»? Tus noticias guardadas se conservarán.`)) { await NewsAPI.call('deleteCategory', {id: button.dataset.id}); await preferencesChanged(); } break;
+        case 'delete-category': if (confirm(`¿Quitar «${categoryName(button.dataset.id!)}»? ${bootstrap.categories.some(c => c.parentId === button.dataset.id) ? 'Sus subsecciones pasarán al nivel principal. ' : ''}Tus noticias guardadas se conservarán.`)) { await NewsAPI.call('deleteCategory', {id: button.dataset.id}); await preferencesChanged(); } break;
         case 'delete-key': await NewsAPI.call('deleteCredential', {ref: 'guardian'}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: false}); await preferencesChanged(); break;
         case 'choose-feed': button.setAttribute('disabled',''); await NewsAPI.call('addFeed', {url: button.dataset.url, categoryId: button.dataset.category}); $('feed-choices').innerHTML = ''; $('feed-message').textContent = 'Fuente agregada.'; await preferencesChanged(); break;
       }

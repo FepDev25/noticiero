@@ -1,4 +1,4 @@
-interface NewsCategory { id: string; name: string; rank: number }
+interface NewsCategory { parentId?: string; id: string; name: string; rank: number }
 interface NewsSource { id: string; name: string; url: string; enabled: boolean; kind: string; verified: boolean; note?: string; credentialRef?: string }
 interface NewsStatus { sourceId: string; lastAttemptAt: string | null; lastSuccessAt: string | null; latestPublishedAt: string | null; latestUpdatedAt?: string | null; nextAttemptAt: string | null; errorCode: string }
 interface NewsRule { terms?: string[] | null; excludeTerms?: string[]; topics?: string[]; excludeTopics?: string[]; paths?: string[]; excludePaths?: string[] }
