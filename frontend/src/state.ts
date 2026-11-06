@@ -1,4 +1,13 @@
 namespace NewsState {
+  export function categoryIcon(c: NewsCategory, roles: Record<string,string>): string {
+    if (c.id === roles.games) return 'gamepad';
+    if (c.id === roles.mmos) return 'mmos';
+    const known: Record<string,string> = {ecuador:'ecuador',mundo:'globe',ia:'brain',deportes:'sports','anime-manga':'anime'};
+    if (known[c.id]) return known[c.id];
+    const named: Record<string,string> = {'chelsea fc':'football','denver nuggets':'basketball','novak djokovic':'tennis'};
+    return named[c.name.toLocaleLowerCase('es').trim()] || 'topic';
+  }
+
   export function categoryTree(categories: NewsCategory[]): {category: NewsCategory; children: NewsCategory[]}[] {
     const sorted = [...categories].sort((a,b) => a.rank-b.rank || a.id.localeCompare(b.id));
     return sorted.filter(c => !c.parentId || !categories.some(p => p.id === c.parentId)).map(category => ({category, children: sorted.filter(c => c.parentId === category.id)}));

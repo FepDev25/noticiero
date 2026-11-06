@@ -43,3 +43,6 @@ test('navigatingToChildOpensItsBranchWithoutChangingOtherCollapsedBranches',()=>
  const cats=[{id:'games',name:'Juegos',rank:5},{id:'sports',name:'Deportes',rank:3},{id:'mmos',name:'MMOs',rank:6,parentId:'games'}];const closed=new Set(['games','sports']);
  state().expandCategory(cats,'mmos',closed);assert.equal(closed.has('games'),false);assert.equal(closed.has('sports'),true);
 });
+test('categoryIconsDistinguishSportsAndHonorMappedGameIdentities',()=>{
+ const ns=state();assert.equal(ns.categoryIcon({id:'custom',name:'Chelsea FC',rank:7},{}),'football');assert.equal(ns.categoryIcon({id:'custom',name:'Denver Nuggets',rank:8},{}),'basketball');assert.equal(ns.categoryIcon({id:'custom',name:'Novak Djokovic',rank:9},{}),'tennis');assert.equal(ns.categoryIcon({id:'game-uuid',name:'Mi colección',rank:5},{games:'game-uuid'}),'gamepad');assert.equal(ns.categoryIcon({id:'ia',name:'Mis herramientas',rank:2},{}),'brain');assert.equal(ns.categoryIcon({id:'custom',name:'Otra cosa',rank:10},{}),'topic');
+});
