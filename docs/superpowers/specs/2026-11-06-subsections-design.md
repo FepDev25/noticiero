@@ -1,5 +1,7 @@
 # Subsecciones de Juegos y Deportes
 
+Estado: implementado y verificado con pruebas y revisión independiente. Prueba gráfica pendiente en GNOME.
+
 Solicitud: ejecutar el cambio en esta sesión, manteniendo el método de ejecución directa previamente elegido. Juegos conserva su lista y MMOs pasa a ser su subsección. Deportes conserva su lista y recibe Chelsea FC, Denver Nuggets y Novak Djokovic.
 
 Decisión de navegación propuesta mientras llega la aclaración opcional: cada categoría muestra su propia asignación de noticias, sin sumar implícitamente las hijas. Portada sigue deduplicando todo. Se utiliza jerarquía real de un nivel, editable en Personalizar, no agrupación cosmética por nombres. Así renombrar no rompe vínculos ni seguimientos.

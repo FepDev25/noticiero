@@ -12,6 +12,10 @@ El ejecutable compilado queda en `dist/mi-noticiero`:
 
 Muestra lo almacenado y consulta las fuentes automáticamente al abrir, al recuperar foco después de dos minutos y cada diez minutos mientras sigue abierta. No hay botón de actualización. Cerrar la ventana termina la aplicación y sus consultas.
 
+Juegos tiene MMOs como subsección; Deportes incluye Chelsea FC, Denver Nuggets y Novak Djokovic. Haz clic en el nombre para abrir sus noticias y en la flecha para desplegar sus subsecciones. Cada lista conserva sus fuentes y filtros propios; Portada reúne las coincidencias sin duplicarlas y respeta la prioridad de la sección principal.
+
+En **Personalizar → Categorías**, el campo Sección principal permite crear o mover una subsección. Hay un nivel de anidación. Al borrar una categoría principal sus subsecciones pasan al nivel superior y las guardadas permanecen. La ampliación inicial se instala una sola vez y respeta los cambios posteriores. [Verificación y cobertura deportiva](docs/validation/subsections-acceptance.md).
+
 Desde **Personalizar** puedes crear o quitar categorías, activar fuentes, asociarlas a temas y agregar la URL de un sitio o feed. Cada asignación permite incluir o excluir palabras, etiquetas originales del medio y secciones de la URL. Separa valores con comas: basta una inclusión de cualquiera de esos grupos; cualquier exclusión prevalece. Todo vacío incluye todas las noticias. Las etiquetas se comparan por nombre completo, sin distinguir mayúsculas ni acentos; las secciones son prefijos de rutas como `/actualidad/mundo/`. La búsqueda local usa títulos, extractos y nombres de medios.
 
 La selección inicial separa las secciones de El Comercio, reduce contenido corporativo ajeno a modelos/herramientas en IA y filtra juegos o cuestionarios ajenos a anime/manga. Los feeds de versiones de Codex y Claude Code quedan desactivados por defecto; puedes reactivarlos en Personalizar. Los valores nuevos se instalan una sola vez, conservando reglas personalizadas y categorías eliminadas. Los cambios de clasificación conservan las guardadas. Son filtros explícitos y editables; conviene afinarlos según el uso.
@@ -61,7 +65,7 @@ La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ve
 
 ## Fuentes y estado de esta entrega
 
-El catálogo contiene 40 fuentes, 36 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
+El catálogo contiene 42 fuentes, 38 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
 
 `verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Guardian API y Bellingcat siguen sin validar en vivo. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
 
