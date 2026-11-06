@@ -1,5 +1,7 @@
 # Traducción al español con Google
 
+Estado: implementado y verificado; aceptación gráfica pendiente en GNOME.
+
 Usuario eligió Google Cloud, autorizó integración directa y proporcionó .env local con key=...; no mostrar ni versionar ese valor. API Basic v2, NMT estándar, clave por cabecera x-goog-api-key. Sin gcloud/ADC ni servicios nuevos. Traducción únicamente bajo demanda: título, extracto y cuerpo disponible; nunca suplir texto premium ausente. Volver al original sin mutar artículo ni snapshot. Etiqueta explícita de traducción automática de Google.
 
 Backend: resolver clave de variable GOOGLE_TRANSLATE_API_KEY, .env local/configuración privada y credenciales opcionales. Instalación copia únicamente la clave de .env al directorio privado XDG para funcionar desde GNOME. Permisos0600, sin clave en binario, URL, logs, errores ni bootstrap. Configuración de pruebas nunca toma la clave real por accidente.

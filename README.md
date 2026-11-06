@@ -24,6 +24,12 @@ La selección inicial separa las secciones de El Comercio, reduce contenido corp
 
 La lectura interna muestra el texto suministrado por cada fuente, saneado y sin recursos activos. Un extracto o enlace se identifica como tal. **Abrir original** usa el navegador predeterminado, donde puedes utilizar tu suscripción al medio. La aplicación no importa contraseñas ni sesiones del navegador.
 
+**Traducir al español** usa Google Cloud Translation Basic (NMT) únicamente cuando lo solicitas. **Ver original** vuelve al texto de la fuente; la traducción no modifica noticias ni copias guardadas. Se traduce el contenido disponible y se conserva una caché local para no repetir consumo al releer.
+
+Configura `GOOGLE_TRANSLATE_API_KEY=…` o `key=…` en un `.env` local (ignorado por Git; no compartas su valor). Al ejecutar `make install-user` se copia únicamente esa clave a `~/.config/mi-noticiero/translation.env`, con permisos0600, para el lanzador GNOME. También se admite la variable de entorno `GOOGLE_TRANSLATE_API_KEY`. Si no hay clave de entorno/archivo, puedes guardarla desde **Personalizar → APIs y traducción**. Allí se muestra el origen y el contador, nunca la clave. Si cambias el `.env` del proyecto, vuelve a instalar para actualizar la copia de GNOME.
+
+El límite local inicial es500.000 caracteres por mes UTC y cuenta reservas/intentos de forma conservadora; no representa el crédito gratuito restante ni el consumo de otros clientes del proyecto Google. Las noticias de más de100.000 caracteres no se traducen en esta entrega. Errores o límites dejan el original abierto. [Detalles de validación](docs/validation/2026-11-06-translation.md).
+
 **Guardar** conserva los datos y el texto que ya esté disponible. Las copias guardadas permanecen aunque cambie el original o quites una categoría; solo una copia sin cuerpo puede completarse cuando llegue el texto. Las imágenes remotas no forman parte de la lectura sin conexión. La caché normal dura treinta días; las guardadas no caducan.
 
 ## Lanzador de GNOME
