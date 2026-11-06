@@ -40,7 +40,7 @@ namespace NewsUI {
     $('source-summary').textContent = `${enabled.length} fuentes activas · español e inglés`;
   }
   function navigationCategory(c: NewsCategory, child = false): string {
-    return `<button class="nav-item ${child ? 'nav-subsection' : ''} ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(child ? 'news' : c.rank < 2 ? 'globe' : 'topic')}<span>${esc(c.name)}</span></button>`;
+    return `<button class="nav-item ${child ? 'nav-subsection' : ''} ${category === c.id && !savedOnly ? 'active' : ''}" data-action="category" data-id="${esc(c.id)}" ${category === c.id && !savedOnly ? 'aria-current="page"' : ''}>${svg(NewsState.categoryIcon(c, bootstrap.featureCategories || {}))}<span>${esc(c.name)}</span></button>`;
   }
   function categoryBranches(): string {
     return NewsState.categoryTree(bootstrap.categories).map(branch => {
@@ -281,7 +281,7 @@ namespace NewsUI {
         case 'source-link': await NewsAPI.call('openLink', {url: button.dataset.url}); break;
         case 'more': await loadMore(); break;
         case 'back-list': $('workspace').classList.remove('reading'); break;
-        case 'theme': document.documentElement.classList.toggle('dark'); button.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark'))); break;
+        case 'theme': applyTheme(!document.documentElement.classList.contains('dark')); break;
         case 'delete-category': if (confirm(`¿Quitar «${categoryName(button.dataset.id!)}»? ${bootstrap.categories.some(c => c.parentId === button.dataset.id) ? 'Sus subsecciones pasarán al nivel principal. ' : ''}Tus noticias guardadas se conservarán.`)) { await NewsAPI.call('deleteCategory', {id: button.dataset.id}); await preferencesChanged(); } break;
         case 'delete-key': await NewsAPI.call('deleteCredential', {ref: 'guardian'}); await NewsAPI.call('setSourceEnabled', {id: 'guardian-api', enabled: false}); await preferencesChanged(); break;
         case 'choose-feed': button.setAttribute('disabled',''); await NewsAPI.call('addFeed', {url: button.dataset.url, categoryId: button.dataset.category}); $('feed-choices').innerHTML = ''; $('feed-message').textContent = 'Fuente agregada.'; await preferencesChanged(); break;
@@ -300,8 +300,13 @@ namespace NewsUI {
       if (input.dataset.action === 'assignment-toggle') { await NewsAPI.call(input.checked ? 'setAssignment' : 'removeAssignment', {sourceId: input.dataset.id, categoryId: sourceCategory, rule: {terms: []}}); await preferencesChanged(); }
     } catch (e) { error(e); await preferencesChanged(); }
   }
+  function applyTheme(dark: boolean): void {
+    document.documentElement.classList.toggle('dark', dark);
+    const button = document.querySelector<HTMLButtonElement>('[data-action="theme"]');
+    if (button) { button.setAttribute('aria-pressed', String(dark)); button.title = dark ? 'Activar modo claro' : 'Activar modo oscuro'; button.innerHTML = svg(dark ? 'sun' : 'moon'); }
+  }
   async function init(): Promise<void> {
-    if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+    applyTheme(false);
     renderEmptyReader();
     document.addEventListener('click', event => { void clicked(event); });
     document.addEventListener('change', event => { void changed(event); });
