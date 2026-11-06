@@ -1,7 +1,7 @@
 namespace NewsState {
   export function followFilters(category: string, saved: boolean, roles: Record<string,string>, follows: NewsFollow[], id: string, view: string): {followId: string; mmoView: string} {
     const scope = !saved && category ? Object.keys(roles).find(k => roles[k] === category) : '';
-    return {followId: scope && !(scope === 'mmos' && view === 'discover') && follows.some(f => f.id === id && f.enabled && f.scope === scope) ? id : '', mmoView: scope === 'mmos' ? (['all','discover','followed'].includes(view) ? view : 'all') : ''};
+    return {followId: scope && !(scope === 'mmos' && view === 'discover') && follows.some(f => f.id === id && f.enabled && f.scope === scope) ? id : '', mmoView: scope === 'mmos' ? (['discover','followed'].includes(view) ? view : '') : ''};
   }
   export function articleDate(a: {publishedAt: string|null; modifiedAt?: string|null; firstSeenAt: string; datePrecision?: string}): {prefix: string; stamp: string; day: boolean} {
     return {prefix: a.publishedAt ? '' : a.modifiedAt ? 'Actualizada: ' : 'Detectada: ', stamp: a.publishedAt || a.modifiedAt || a.firstSeenAt, day: !!(a.publishedAt || a.modifiedAt) && a.datePrecision === 'day'};

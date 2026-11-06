@@ -30,3 +30,6 @@ test('publisherDayAndUpdatedDatesKeepTheirMeaning',()=>{
  const ns=state();assert.deepEqual(JSON.parse(JSON.stringify(ns.articleDate({publishedAt:null,modifiedAt:'2026-09-14T00:00:00Z',firstSeenAt:'2026-11-06T15:00:00Z',datePrecision:'day'}))),{prefix:'Actualizada: ',stamp:'2026-09-14T00:00:00Z',day:true});
  assert.equal(ns.articleDate({publishedAt:null,firstSeenAt:'seen'}).prefix,'Detectada: ');
 });
+test('defaultMMOViewUsesTheBackendUnfilteredValue',()=>{
+ assert.equal(state().followFilters('m',false,{mmos:'m'},[],'','all').mmoView,'');
+});
