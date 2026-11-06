@@ -2,6 +2,14 @@
 
 Fecha de investigación: 6 de noviembre de 2026. Alcance: explorar fuentes y proponer el seguimiento solicitado por el usuario. Es investigación previa al diseño de la ampliación; el catálogo de la aplicación permanece sin cambios.
 
+## Alcance confirmado tras la investigación
+
+El usuario decidió incorporar únicamente las líneas **1. Tus juegos y sagas** y **2. MMOs: descubrir y vigilar**, para evitar saturación. Emulación y ports/parches de la comunidad quedan fuera de esta incorporación; sus hallazgos se conservan debajo como investigación histórica.
+
+Propuesta de organización para concretar a continuación: Juegos con selección por los títulos/sagas indicados, y MMOs con descubrimientos para PC/móvil y vigilancia de proyectos como Guild Wars 3. Ecuador y mundo mantienen su prioridad. La selección inicial prioriza anuncios, expansiones, temporadas, contenido y parches regulares de balance; promociones, cosméticos, streams, guías, rumores y esports no se incorporan como flujo obligatorio. Las integraciones de los juegos con portales sin feed comprobado siguen pendientes, con especial atención a Dream League Soccer.
+
+Dato pendiente para elegir las fuentes móviles: plataforma del usuario, Android o iOS. La señal de versiones de DLS comprobada en esta investigación corresponde únicamente a iOS.
+
 ## Intereses recibidos
 
 Clash Royale; Guild Wars 2; League of Legends; Wild Rift; las sagas The Elder Scrolls, EverQuest, Final Fantasy y Cuphead; Minecraft; Age of Empires II; Dream League Soccer. Descubrir MMOs para PC y móvil; vigilar MMOs en desarrollo como Guild Wars 3. Otros dos intereses: juegos en emuladores para PC y proyectos de la comunidad que llevan juegos de consola a PC/Web o los modifican mediante parches.
