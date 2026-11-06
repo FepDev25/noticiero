@@ -1,6 +1,6 @@
 # Retro Newspaper Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Integrar el periódico retro aprobado, con composición automática y ediciones locales inmutables.
 
@@ -33,9 +33,9 @@
 
 **Interfaces:** `NewspaperSelection`, `NewspaperEdition`, `NewspaperItem`, `NewspaperImage`, `NewspaperSummary`; DB `NewspaperCandidates`, `PutEdition`, `GetEdition`, `ListEditions`, `KeepEdition`, `DeleteEdition`, `EditionImage`, `SaveEditionArticle`.
 
-- [ ] Escribir y ejecutar pruebas fallidas de unión/deduplicación y snapshot que sobrevive cambios, poda y reinicio; retención y fotos compartidas.
-- [ ] Implementar modelos, migración idempotente y transacciones, sin FK al caché de artículos.
-- [ ] Ejecutar `go test ./internal/store ./internal/domain` y commitear.
+- [x] Escribir y ejecutar pruebas fallidas de unión/deduplicación y snapshot que sobrevive cambios, poda y reinicio; retención y fotos compartidas.
+- [x] Implementar modelos, migración idempotente y transacciones, sin FK al caché de artículos.
+- [x] Ejecutar `go test ./internal/store ./internal/domain` y commitear.
 
 ### Task 2: Preparación e ingesta de una edición
 
@@ -43,9 +43,9 @@
 
 **Interfaces:** `New(db,client)`, `Create(ctx,selection) (NewspaperEdition,error)`; extracción de HTML y metadatos por los tres portales verificados; imágenes por hash.
 
-- [ ] Escribir y ejecutar pruebas fallidas con artículos sintéticos: RSS completo, BBC con todos los párrafos/subtítulos, Guardian sin módulos relacionados, restricciones/directos, imagen inválida y cancelación.
-- [ ] Implementar selección congelada, extracción y validación, imágenes opcionales y límites. Persistir solo resultados terminados; ninguna consulta cambia el artículo original.
-- [ ] Ejecutar `go test ./internal/newspaper ./internal/store` y commitear.
+- [x] Escribir y ejecutar pruebas fallidas con artículos sintéticos: RSS completo, BBC con todos los párrafos/subtítulos, Guardian sin módulos relacionados, restricciones/directos, imagen inválida y cancelación.
+- [x] Implementar selección congelada, extracción y validación, imágenes opcionales y límites. Persistir solo resultados terminados; ninguna consulta cambia el artículo original.
+- [x] Ejecutar `go test ./internal/newspaper ./internal/store` y commitear.
 
 ### Task 3: Puente y modal editorial
 
@@ -53,16 +53,18 @@
 
 **Interfaces:** RPC `newspaperCreate/List/Get/Keep/Delete/Image/Save/Translate/Cancel`; selección `{categoryIds,sourceIds,limit}` y token de creación. Traducción desde `GetEdition`, nunca desde noticia mutable.
 
-- [ ] Escribir y ejecutar pruebas fallidas de despacho, revisión de traducción y composición 0/1/6/7/24 con duplicados, foto ausente y títulos largos.
-- [ ] Implementar puente, selección, archivo, modal con 6 artículos por página y lectura interior; selección obsoleta/cancelación protegidas por generación.
-- [ ] Incorporar fuentes tipográficas locales con licencias y CSP `font-src data:`; respetar la maqueta sin depender del servidor de brainstorming.
-- [ ] Ejecutar suite Go, tipos y pruebas frontend; commitear.
+- [x] Escribir y ejecutar pruebas fallidas de despacho, revisión de traducción y composición 0/1/6/7/24 con duplicados, foto ausente y títulos largos.
+- [x] Implementar puente, selección, archivo, modal con 6 artículos por página y lectura interior; selección obsoleta/cancelación protegidas por generación.
+- [x] Incorporar fuentes tipográficas locales con licencias y CSP `font-src data:`; respetar la maqueta sin depender del servidor de brainstorming.
+- [x] Ejecutar suite Go, tipos y pruebas frontend; commitear.
 
 ### Task 4: Integración y entrega
 
 **Files:** `frontend/tests/newspaper-browser.cjs`, documentación de uso/validación, correcciones finales.
 
 - [ ] Verificar flujo abrir → seleccionar → crear → paginar → leer → color/tamaño/traducir → conservar → cerrar → reabrir; imágenes y texto sin red.
-- [ ] Ejecutar `make check test desktop-build`, self-check de perfil aislado y comprobación de instalación en staging.
-- [ ] Revisar el cambio completo con un revisor fresco; corregir hallazgos importantes con regresiones.
+- [x] Ejecutar `make check test desktop-build`, self-check de perfil aislado y comprobación de instalación en staging.
+- [x] Revisar el cambio completo con un revisor fresco; corregir hallazgos importantes con regresiones.
 - [ ] Integrar los commits en la rama principal y entregar binario, instrucciones y límites comprobados.
+
+**Limitación de validación:** el flujo gráfico no pudo ejecutarse: Browser sin conexión, Chromium bloqueado por `setsockopt EPERM` y GTK sin sesión gráfica. La suite de navegador queda preparada; no se marca ese paso como comprobado.

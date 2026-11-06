@@ -32,6 +32,18 @@ El límite local inicial es500.000 caracteres por mes UTC y cuenta reservas/inte
 
 **Guardar** conserva los datos y el texto que ya esté disponible. Las copias guardadas permanecen aunque cambie el original o quites una categoría; solo una copia sin cuerpo puede completarse cuando llegue el texto. Las imágenes remotas no forman parte de la lectura sin conexión. La caché normal dura treinta días; las guardadas no caducan.
 
+### Periódico retro
+
+**Leer periódico**, en la cabecera, abre el periódico dentro de la aplicación. Elige temas y/o fuentes: sus noticias se suman sin duplicar artículos. Puedes preparar hasta 6, 12, 18 o 24 artículos; la composición crea páginas de seis y mantiene la prioridad de Ecuador. Los artículos sin foto también tienen su lugar. La preparación ocurre en segundo plano y puede cancelarse.
+
+La edición usa cuerpos RSS suministrados por las fuentes y extracción HTML específica para El Comercio Ecuador, BBC Mundo y The Guardian. Los directos, accesos restringidos, textos demasiado breves y cuerpos no verificables quedan fuera. No todos los medios permiten recuperar artículos completos. La cobertura depende del formato que entregue cada portal; no se completa un extracto con texto inventado.
+
+Pulsa un titular para leer dentro del mismo modal. Puedes cambiar fotos entre tinta y color, ampliar el texto, traducir bajo demanda y guardar el artículo en **Guardadas**. **Visitar la publicación original** abre el navegador predeterminado. **Ampliar** ocupa toda el área disponible de la ventana de la app.
+
+**Conservar edición** guarda su selección, orden, textos e imágenes locales, independientes del caché de noticias. En **Ediciones → Tu hemeroteca** puedes reabrirla sin descargarla de nuevo o eliminarla. Las conservadas permanecen; también se retienen las tres ediciones recientes sin conservar. Si quitas la conservación de una edición más antigua, saldrá de la hemeroteca y volverás al selector. Una actualización del portal no cambia una edición existente ni el texto que se envía a traducir desde ella. El guardado individual conserva el texto; las fotos pertenecen a la edición.
+
+Las primeras fotos compatibles proceden de los servidores de imágenes de El Comercio, BBC y Guardian. Se guardan en SQLite y se entregan a WebKit como imágenes locales; el frontend no contacta a los medios. La cabecera usa UnifrakturMaguntia, incrustada localmente con su licencia OFL en `frontend/assets/newspaper/`. [Validación y límites de esta entrega](docs/validation/2026-11-06-newspaper.md).
+
 ## Lanzador de GNOME
 
 Para instalar el ejecutable y su ícono en tu usuario, desde tu terminal:
@@ -59,7 +71,7 @@ make check
 make test
 ```
 
-Los dos módulos Go están fijados en `go.mod`/`go.sum`. La compilación de la interfaz usa el TypeScript instalado, sin bundler ni dependencias JavaScript de ejecución. La suite de interfaz utiliza el runner de Node y no necesita Vitest.
+Los módulos Go están fijados en `go.mod`/`go.sum`. La compilación de la interfaz usa el TypeScript instalado, sin bundler ni dependencias JavaScript de ejecución. La suite de interfaz utiliza el runner de Node y no necesita Vitest.
 
 Pruebas adicionales:
 
