@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-06",
+  "method": "Isolated profile snapshot enriched through production feed parser with the HTTP responses captured during the prior live-source audit; before 30-day pruning. Same dataset before/after one-time selection defaults.",
+  "categories": [
+    {
+      "category": "ecuador",
+      "before": 150,
+      "after": 126,
+      "bySource": {
+        "Ecuador Chequea": 10,
+        "El Comercio": 11,
+        "El Universo · Ecuador": 43,
+        "El Universo · Política": 60,
+        "Plan V": 2
+      }
+    },
+    {
+      "category": "mundo",
+      "before": 139,
+      "after": 142,
+      "bySource": {
+        "Al Jazeera": 27,
+        "BBC Mundo": 37,
+        "DW · Español": 21,
+        "El Comercio": 3,
+        "Plan V": 5,
+        "The Guardian · World": 49
+      }
+    },
+    {
+      "category": "ia",
+      "before": 640,
+      "after": 227,
+      "bySource": {
+        "Google AI · Anuncios oficiales": 9,
+        "Hugging Face": 126,
+        "OpenAI · Anuncios oficiales": 92
+      }
+    },
+    {
+      "category": "deportes",
+      "before": 152,
+      "after": 155,
+      "bySource": {
+        "BBC Sport · Fútbol": 78,
+        "BBC Sport · Tenis": 54,
+        "El Comercio": 3,
+        "The Guardian · NBA": 20
+      }
+    },
+    {
+      "category": "anime-manga",
+      "before": 205,
+      "after": 169,
+      "bySource": {
+        "Anime News Network": 127,
+        "Crunchyroll News": 42
+      }
+    }
+  ]
+}

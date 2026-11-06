@@ -65,3 +65,7 @@ Se probaron las regresiones antes de las correcciones y luego con resultado sati
 Esta auditoría no cierra la revisión editorial, la exhaustividad histórica, la lectura de todos los artículos ni las pruebas gráficas pendientes. La consulta HTTP Go directa sigue restringida en el sandbox; la reproducción del adaptador se identifica expresamente como tal.
 
 Las comprobaciones `make check test desktop-build` pasaron después de estas correcciones. Una revisión independiente no encontró problemas críticos ni importantes. La migración también se ejecutó en una copia de la base real, verificando la conservación de las categorías, asignaciones y 896 noticias; el perfil personal permanece intacto.
+
+## Afinado de selección posterior — 6 de noviembre de 2026
+
+El usuario confirmó la instalación de la corrección anterior y el funcionamiento sin error, con noticias nuevas. Se completó el paso 2 con etiquetas de los medios, reglas editables de inclusión/exclusión, valores iniciales por categoría y feeds de versiones opcionales. Véase [evaluación de selección](category-selection.md). Las comprobaciones `make check test desktop-build` pasan, incluidas seis pruebas Node; el recorrido gráfico nuevo sigue bloqueado por el entorno y no se declara aprobado. La actualización de reglas se prueba con SQLite y sobre una copia aislada del perfil, conservando las guardadas y las personalizaciones.

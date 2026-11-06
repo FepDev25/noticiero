@@ -12,7 +12,9 @@ El ejecutable compilado queda en `dist/mi-noticiero`:
 
 Muestra lo almacenado y consulta las fuentes automáticamente al abrir, al recuperar foco después de dos minutos y cada diez minutos mientras sigue abierta. No hay botón de actualización. Cerrar la ventana termina la aplicación y sus consultas.
 
-Desde **Personalizar** puedes crear o quitar categorías, activar fuentes, asociarlas a temas, filtrar por palabras y agregar la URL de un sitio o feed. Los filtros aceptan cualquier palabra de la lista separada por comas; una lista vacía incluye todo el contenido de la fuente. Busca títulos, extractos y nombres de medios en la sección actual.
+Desde **Personalizar** puedes crear o quitar categorías, activar fuentes, asociarlas a temas y agregar la URL de un sitio o feed. Cada asignación permite incluir o excluir palabras, etiquetas originales del medio y secciones de la URL. Separa valores con comas: basta una inclusión de cualquiera de esos grupos; cualquier exclusión prevalece. Todo vacío incluye todas las noticias. Las etiquetas se comparan por nombre completo, sin distinguir mayúsculas ni acentos; las secciones son prefijos de rutas como `/actualidad/mundo/`. La búsqueda local usa títulos, extractos y nombres de medios.
+
+La selección inicial separa las secciones de El Comercio, reduce contenido corporativo ajeno a modelos/herramientas en IA y filtra juegos o cuestionarios ajenos a anime/manga. Los feeds de versiones de Codex y Claude Code quedan desactivados por defecto; puedes reactivarlos en Personalizar. Los valores nuevos se instalan una sola vez, conservando reglas personalizadas y categorías eliminadas. Los cambios de clasificación conservan las guardadas. Son filtros explícitos y editables; conviene afinarlos según el uso.
 
 La lectura interna muestra el texto suministrado por cada fuente, saneado y sin recursos activos. Un extracto o enlace se identifica como tal. **Abrir original** usa el navegador predeterminado, donde puedes utilizar tu suscripción al medio. La aplicación no importa contraseñas ni sesiones del navegador.
 
@@ -59,15 +61,15 @@ La primera comprueba almacenamiento y catálogo, sin afirmar que funcionan la ve
 
 ## Fuentes y estado de esta entrega
 
-El catálogo contiene 21 fuentes, 19 activas. Las 19 se comprobaron el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
+El catálogo contiene 21 fuentes, 17 activas por defecto y cuatro opcionales: Guardian API, Bellingcat y los dos feeds de versiones. La auditoría previa comprobó 19 canales el 6 de noviembre de 2026 descargando sus respuestas y procesándolas con el adaptador de la app: 17 con publicaciones recientes y dos feeds de GitHub con actualizaciones recientes, sin fecha de publicación. Se corrigieron las rutas de Ecuador y Política de El Universo según su directorio oficial. La nueva compilación aplica esas dos correcciones a perfiles existentes conservando las preferencias del usuario.
 
-`verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Las fuentes opcionales desactivadas siguen sin validar. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
+`verified: true` registra esta comprobación técnica del canal; no garantiza disponibilidad futura, artículo completo ni cobertura editorial. Guardian API y Bellingcat siguen sin validar en vivo. Véase la [matriz y evidencia de fuentes](docs/validation/source-matrix.md), que distingue la descarga con `curl` de la reproducción mediante el parser Go y de la prueba del transporte Go directo.
 
 La API de Guardian está desactivada inicialmente. Puedes consultar sus condiciones, obtener tu propia clave y guardarla desde **Personalizar → API opcional**. La app la almacena en configuración privada y no la devuelve a la interfaz. No contrata servicios ni genera resúmenes con LLM.
 
 Los conectores de sitios requieren una receta validada para el dominio. El motor existe, pero no se activó ninguna receta sin haber podido comprobar el sitio. No se promete extraer contenido de cualquier URL.
 
-**Verificación en tu escritorio:** las capturas proporcionadas por el usuario confirman que la ventana abre en GNOME, las categorías muestran noticias reales y funciona la lectura interna y la presentación de extractos. La sesión automatizada de construcción sigue sin acceso a pantalla y red. La cobertura completa, frescura de todas las fuentes y los recorridos restantes se detallan en [aceptación](docs/validation/acceptance.md).
+**Verificación en tu escritorio:** las capturas proporcionadas por el usuario confirman que la ventana abre en GNOME, las categorías muestran noticias reales y funciona la lectura interna y la presentación de extractos. La sesión automatizada sigue sin acceso gráfico; el transporte HTTP Go tiene restricciones de red. La cobertura completa, frescura de todas las fuentes y los recorridos restantes se detallan en [aceptación](docs/validation/acceptance.md).
 
 ## Datos locales
 
