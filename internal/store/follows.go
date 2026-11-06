@@ -47,6 +47,9 @@ func (d *DB) putFollow(f domain.Follow) error {
 			return errors.New("fuente de seguimiento inexistente")
 		}
 	}
+	if e = d.assignFollowSources(f); e != nil {
+		return e
+	}
 	return d.sql.Exec("INSERT INTO follows(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", f.ID, encode(f))
 }
 func (d *DB) PutFollow(ctx context.Context, f domain.Follow) error {

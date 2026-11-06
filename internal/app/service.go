@@ -20,6 +20,8 @@ import (
 )
 
 type Bootstrap struct {
+	Follows            []domain.Follow       `json:"follows"`
+	FeatureCategories  map[string]domain.ID  `json:"featureCategories"`
 	Categories         []domain.Category     `json:"categories"`
 	Sources            []domain.Source       `json:"sources"`
 	Statuses           []domain.SourceStatus `json:"statuses"`
@@ -126,7 +128,15 @@ func (s *Service) Bootstrap() (Bootstrap, error) {
 	s.mu.Lock()
 	rev := s.revision
 	s.mu.Unlock()
-	return Bootstrap{categories, sourceList, statuses, assignments, rev, key != ""}, nil
+	follows, e := s.DB.ListFollows(s.ctx)
+	if e != nil {
+		return Bootstrap{}, e
+	}
+	roles, e := s.DB.FeatureCategories(s.ctx)
+	if e != nil {
+		return Bootstrap{}, e
+	}
+	return Bootstrap{Categories: categories, Sources: sourceList, Statuses: statuses, Assignments: assignments, Revision: rev, GuardianConfigured: key != "", Follows: follows, FeatureCategories: roles}, nil
 }
 func (s *Service) ListArticles(q domain.ListQuery) (domain.ArticlePage, error) {
 	return s.DB.ListArticles(s.ctx, q)

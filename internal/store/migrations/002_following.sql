@@ -4,3 +4,5 @@ CREATE TABLE IF NOT EXISTS article_discovery(article_id TEXT PRIMARY KEY REFEREN
 CREATE TABLE IF NOT EXISTS feature_categories(role TEXT PRIMARY KEY,category_id TEXT UNIQUE REFERENCES categories(id) ON DELETE CASCADE);
 CREATE INDEX IF NOT EXISTS follows_article_lookup ON article_follows(follow_id,article_id);
 UPDATE schema_version SET version=2 WHERE version<2;
+
+CREATE TABLE IF NOT EXISTS follow_assignments(source_id TEXT,category_id TEXT,PRIMARY KEY(source_id,category_id),FOREIGN KEY(source_id,category_id) REFERENCES assignments(source_id,category_id) ON DELETE CASCADE);

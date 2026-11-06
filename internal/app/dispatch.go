@@ -69,6 +69,16 @@ func (s *Service) call(r Request) (any, error) {
 		return nil, s.OpenOriginal(args.ID, args.FromSaved)
 	case "openLink":
 		return nil, platform.OpenOriginal(args.URL)
+	case "putFollow":
+		var f domain.Follow
+		if e := json.Unmarshal(r.Args, &f); e != nil {
+			return nil, e
+		}
+		return s.PutFollow(f)
+	case "deleteFollow":
+		return nil, s.DeleteFollow(args.ID)
+	case "setFollowEnabled":
+		return nil, s.SetFollowEnabled(args.ID, args.Enabled)
 	case "putCategory":
 		var c domain.Category
 		if e := json.Unmarshal(r.Args, &c); e != nil {

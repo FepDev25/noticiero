@@ -50,6 +50,22 @@ func ValidateFollow(f Follow) error {
 		if m.SourceID == "" {
 			return errors.New("elige una fuente para cada regla")
 		}
+		for _, values := range [][]string{m.Rule.Terms, m.Rule.Topics, m.Rule.Paths, m.Rule.ExcludeTerms, m.Rule.ExcludeTopics, m.Rule.ExcludePaths} {
+			if len(values) > 64 {
+				return errors.New("demasiados términos por regla")
+			}
+			for _, v := range values {
+				if len(v) > 200 {
+					return errors.New("término demasiado largo")
+				}
+			}
+		}
+		for _, v := range append(append([]string(nil), m.Rule.Paths...), m.Rule.ExcludePaths...) {
+			if v = strings.TrimSpace(v); v != "" && !strings.HasPrefix(v, "/") {
+				return errors.New("las secciones deben comenzar con /")
+			}
+		}
+
 	}
 	return nil
 }

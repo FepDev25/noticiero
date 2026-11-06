@@ -18,6 +18,7 @@ type SiteRecipe struct {
 	Domains         []string `json:"domains"`
 }
 type Catalog struct {
+	Feature    domain.FeatureBundle    `json:"feature"`
 	Selection  store.SelectionDefaults `json:"selection"`
 	Sources    []domain.Source         `json:"sources"`
 	Categories []domain.Category       `json:"categories"`
@@ -39,7 +40,10 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 		if err := repairLegacyFeedURLs(ctx, db, c); err != nil {
 			return err
 		}
-		return db.InstallSelectionDefaults(ctx, c.Selection)
+		if e := db.InstallSelectionDefaults(ctx, c.Selection); e != nil {
+			return e
+		}
+		return db.InstallFeature(ctx, c.Feature)
 	}
 	for _, category := range c.Categories {
 		if e := db.PutCategory(ctx, category); e != nil {
@@ -59,7 +63,10 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 	if err := db.SetMetadata(ctx, "catalog_seeded", "1"); err != nil {
 		return err
 	}
-	return db.InstallSelectionDefaults(ctx, c.Selection)
+	if e := db.InstallSelectionDefaults(ctx, c.Selection); e != nil {
+		return e
+	}
+	return db.InstallFeature(ctx, c.Feature)
 }
 
 // Only replace the exact URLs shipped in 0.1. Keep user edits and assignments.
@@ -88,4 +95,20 @@ func repairLegacyFeedURLs(ctx context.Context, db *store.DB, c Catalog) error {
 		}
 	}
 	return nil
+}
+
+func AddFeature(c *Catalog, b []byte) error {
+	var extra struct {
+		Feature domain.FeatureBundle `json:"feature"`
+		Recipes []SiteRecipe         `json:"recipes"`
+	}
+	if e := json.Unmarshal(b, &extra); e != nil {
+		return e
+	}
+	c.Feature = extra.Feature
+	c.Recipes = append(c.Recipes, extra.Recipes...)
+	return nil
+}
+func (c Catalog) AllSources() []domain.Source {
+	return append(append([]domain.Source(nil), c.Sources...), c.Feature.Sources...)
 }

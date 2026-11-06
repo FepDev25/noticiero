@@ -112,7 +112,7 @@ func (d *DB) classify(article domain.Article) error {
 	if e := d.sql.Exec("DELETE FROM article_categories WHERE article_id=?", article.ID); e != nil {
 		return e
 	}
-	rows, e := d.sql.Query("SELECT a.category_id,a.rule,a.source_id FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
+	rows, e := d.sql.Query("SELECT a.category_id,a.rule,a.source_id,EXISTS(SELECT 1 FROM follow_assignments fa WHERE fa.source_id=a.source_id AND fa.category_id=a.category_id) FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
 	if e != nil {
 		return e
 	}
@@ -124,7 +124,7 @@ func (d *DB) classify(article domain.Article) error {
 		if domain.MatchArticle(rule, article) {
 			role := roleByCategory[r[0]]
 			source := state.sources[domain.ID(r[2])]
-			if role != "" && (source.FollowScope == role || state.any[role]) && !state.active[role] && !(role == "mmos" && source.Discovery) {
+			if role != "" && (source.FollowScope == role || state.any[role] || r[3] == "1") && !state.active[role] && !(role == "mmos" && source.Discovery) {
 				continue
 			}
 			if role == "mmos" && source.Discovery {

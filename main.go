@@ -16,7 +16,7 @@ import (
 	"sync"
 )
 
-//go:embed frontend/index.html frontend/src/styles.css frontend/dist/app.js catalog/sources.json
+//go:embed frontend/index.html frontend/src/styles.css frontend/dist/app.js catalog/sources.json catalog/games.json
 var assets embed.FS
 
 func main() {
@@ -51,6 +51,13 @@ func run() error {
 	}
 	c, err := catalog.Parse(b)
 	if err != nil {
+		return err
+	}
+	extra, err := assets.ReadFile("catalog/games.json")
+	if err != nil {
+		return err
+	}
+	if err = catalog.AddFeature(&c, extra); err != nil {
 		return err
 	}
 	service, err := app.New(paths, c, nil)
