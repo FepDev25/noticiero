@@ -69,6 +69,10 @@ func (d *DB) PutSource(ctx context.Context, s domain.Source) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.tx(ctx, func() error {
+		// Conditional requests and retry state belong to the previous URL.
+		if e := d.sql.Exec("DELETE FROM source_state WHERE source_id=? AND EXISTS (SELECT 1 FROM sources WHERE id=? AND json_extract(data,'$.url')<>?)", s.ID, s.ID, s.URL); e != nil {
+			return e
+		}
 		if e := d.sql.Exec("INSERT INTO sources(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", s.ID, encode(s)); e != nil {
 			return e
 		}

@@ -35,7 +35,7 @@ func Parse(b []byte) (Catalog, error) {
 }
 func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 	if v, _ := db.Metadata(ctx, "catalog_seeded"); v == "1" {
-		return nil
+		return repairLegacyFeedURLs(ctx, db, c)
 	}
 	for _, category := range c.Categories {
 		if e := db.PutCategory(ctx, category); e != nil {
@@ -53,4 +53,32 @@ func Seed(ctx context.Context, db *store.DB, c Catalog) error {
 		}
 	}
 	return db.SetMetadata(ctx, "catalog_seeded", "1")
+}
+
+// Only replace the exact URLs shipped in 0.1. Keep user edits and assignments.
+func repairLegacyFeedURLs(ctx context.Context, db *store.DB, c Catalog) error {
+	legacy := map[domain.ID]string{
+		"universo-ecuador":  "https://www.eluniverso.com/arc/outboundfeeds/rss-subsection/noticias/ecuador?outputType=xml",
+		"universo-politica": "https://www.eluniverso.com/arc/outboundfeeds/rss-subsection/noticias/politica?outputType=xml",
+	}
+	current, err := db.ListSources(ctx)
+	if err != nil {
+		return err
+	}
+	for _, source := range current {
+		oldURL, known := legacy[source.ID]
+		if !known || source.URL != oldURL {
+			continue
+		}
+		for _, replacement := range c.Sources {
+			if replacement.ID == source.ID && replacement.PublisherID == source.PublisherID && replacement.Kind == source.Kind && replacement.URL != oldURL {
+				source.URL = replacement.URL
+				if err := db.PutSource(ctx, source); err != nil {
+					return err
+				}
+				break
+			}
+		}
+	}
+	return nil
 }
