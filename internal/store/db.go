@@ -14,6 +14,9 @@ import (
 //go:embed migrations/001_initial.sql
 var schema string
 
+//go:embed migrations/002_following.sql
+var followSchema string
+
 type DB struct {
 	mu  sync.Mutex
 	sql *sqlite.Conn
@@ -27,7 +30,7 @@ func Open(path string) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = c.Script(schema); err != nil {
+	if err = c.Script(schema + "\n" + followSchema); err != nil {
 		c.Close()
 		return nil, err
 	}

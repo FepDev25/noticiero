@@ -28,6 +28,8 @@ type Assignment struct {
 	Rule       Rule `json:"rule"`
 }
 type Source struct {
+	FollowScope   string        `json:"followScope,omitempty"`
+	Discovery     bool          `json:"discovery,omitempty"`
 	ID            ID            `json:"id"`
 	PublisherID   ID            `json:"publisherId"`
 	Name          string        `json:"name"`
@@ -43,18 +45,19 @@ type Source struct {
 	Note          string        `json:"note,omitempty"`
 }
 type Article struct {
-	ID          ID          `json:"id"`
-	PublisherID ID          `json:"publisherId"`
-	Title       string      `json:"title"`
-	Topics      []string    `json:"topics,omitempty"`
-	URL         string      `json:"url"`
-	Excerpt     string      `json:"excerpt"`
-	BodyHTML    string      `json:"bodyHtml"`
-	Language    string      `json:"language"`
-	PublishedAt *time.Time  `json:"publishedAt"`
-	ModifiedAt  *time.Time  `json:"modifiedAt"`
-	FirstSeenAt time.Time   `json:"firstSeenAt"`
-	ContentKind ContentKind `json:"contentKind"`
+	DatePrecision string      `json:"datePrecision,omitempty"`
+	ID            ID          `json:"id"`
+	PublisherID   ID          `json:"publisherId"`
+	Title         string      `json:"title"`
+	Topics        []string    `json:"topics,omitempty"`
+	URL           string      `json:"url"`
+	Excerpt       string      `json:"excerpt"`
+	BodyHTML      string      `json:"bodyHtml"`
+	Language      string      `json:"language"`
+	PublishedAt   *time.Time  `json:"publishedAt"`
+	ModifiedAt    *time.Time  `json:"modifiedAt"`
+	FirstSeenAt   time.Time   `json:"firstSeenAt"`
+	ContentKind   ContentKind `json:"contentKind"`
 }
 type Entry struct {
 	ExternalID string  `json:"externalId"`
@@ -71,6 +74,7 @@ type FetchResult struct {
 	CheckedAt   time.Time  `json:"checkedAt"`
 }
 type SourceStatus struct {
+	LatestUpdatedAt   *time.Time `json:"latestUpdatedAt,omitempty"`
 	SourceID          ID         `json:"sourceId"`
 	LastAttemptAt     *time.Time `json:"lastAttemptAt"`
 	LastSuccessAt     *time.Time `json:"lastSuccessAt"`
@@ -79,6 +83,8 @@ type SourceStatus struct {
 	ErrorCode         string     `json:"errorCode"`
 }
 type ListQuery struct {
+	FollowID   ID     `json:"followId,omitempty"`
+	MMOView    string `json:"mmoView,omitempty"`
 	CategoryID ID     `json:"categoryId"`
 	SavedOnly  bool   `json:"savedOnly"`
 	Search     string `json:"search"`
@@ -86,6 +92,10 @@ type ListQuery struct {
 	Limit      int    `json:"limit"`
 }
 type ArticleRow struct {
+	ModifiedAt    *time.Time  `json:"modifiedAt"`
+	DatePrecision string      `json:"datePrecision,omitempty"`
+	FollowIDs     []ID        `json:"followIds,omitempty"`
+	FollowNames   []string    `json:"followNames,omitempty"`
 	ID            ID          `json:"id"`
 	Title         string      `json:"title"`
 	URL           string      `json:"url"`
@@ -104,6 +114,7 @@ type ArticlePage struct {
 	NextCursor string       `json:"nextCursor"`
 }
 type SavedArticle struct {
+	FollowNames   []string  `json:"followNames,omitempty"`
 	Article       Article   `json:"article"`
 	SourceName    string    `json:"sourceName"`
 	CategoryNames []string  `json:"categoryNames"`

@@ -28,7 +28,13 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 	if limit < 1 || limit > 100 {
 		limit = 100
 	}
-	queryKey := string(q.CategoryID) + "\x00" + strconv.FormatBool(q.SavedOnly) + "\x00" + domain.Fold(q.Search)
+	if q.MMOView != "" && q.MMOView != "discover" && q.MMOView != "followed" {
+		return out, errors.New("vista MMO inválida")
+	}
+	if q.SavedOnly && (q.FollowID != "" || q.MMOView != "") {
+		return out, errors.New("los filtros de seguimiento no se aplican a guardadas")
+	}
+	queryKey := string(q.FollowID) + "\x00" + q.MMOView + "\x00" + string(q.CategoryID) + "\x00" + strconv.FormatBool(q.SavedOnly) + "\x00" + domain.Fold(q.Search)
 	var position *listCursor
 	if q.Cursor != "" {
 		b, e := base64.RawURLEncoding.DecodeString(q.Cursor)
@@ -44,7 +50,7 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 	var inner string
 	args := []any{}
 	if q.SavedOnly {
-		inner = "SELECT data,article_id AS id,strftime('%Y-%m-%dT%H:%M:%fZ',coalesce(json_extract(data,'$.article.publishedAt'),json_extract(data,'$.article.firstSeenAt'))) AS stamp,0 AS rank FROM saved WHERE 1=1"
+		inner = "SELECT data,article_id AS id,strftime('%Y-%m-%dT%H:%M:%fZ',coalesce(json_extract(data,'$.article.publishedAt'),json_extract(data,'$.article.modifiedAt'),json_extract(data,'$.article.firstSeenAt'))) AS stamp,0 AS rank FROM saved WHERE 1=1"
 	} else {
 		rank := "0"
 		if q.CategoryID == "" {
@@ -55,6 +61,16 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 			inner += " AND EXISTS(SELECT 1 FROM article_categories ac WHERE ac.article_id=a.id AND ac.category_id=?)"
 			args = append(args, q.CategoryID)
 		}
+	}
+	if q.FollowID != "" {
+		inner += " AND EXISTS(SELECT 1 FROM article_follows af JOIN follows f ON f.id=af.follow_id WHERE af.article_id=a.id AND f.id=? AND json_extract(f.data,'$.enabled')=1)"
+		args = append(args, q.FollowID)
+	}
+	if q.MMOView == "discover" {
+		inner += " AND EXISTS(SELECT 1 FROM article_discovery ad WHERE ad.article_id=a.id)"
+	}
+	if q.MMOView == "followed" {
+		inner += " AND EXISTS(SELECT 1 FROM article_follows af JOIN follows f ON f.id=af.follow_id WHERE af.article_id=a.id AND json_extract(f.data,'$.enabled')=1 AND json_extract(f.data,'$.scope')='mmos')"
 	}
 	for _, term := range strings.Fields(domain.Fold(q.Search)) {
 		inner += " AND instr(search_text,?)>0"
@@ -80,6 +96,8 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 		name := ""
 		ids := []domain.ID{}
 		names := []string{}
+		followIDs := []domain.ID{}
+		followNames := []string{}
 		saved := q.SavedOnly
 		if q.SavedOnly {
 			snapshot, e := decode[domain.SavedArticle](r[0])
@@ -89,6 +107,7 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 			a = snapshot.Article
 			name = snapshot.SourceName
 			names = snapshot.CategoryNames
+			followNames = snapshot.FollowNames
 		} else {
 			a, e = decode[domain.Article](r[0])
 			if e != nil {
@@ -101,7 +120,14 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 			_, e = d.one("SELECT article_id FROM saved WHERE article_id=?", a.ID)
 			saved = e == nil
 		}
-		out.Items = append(out.Items, domain.ArticleRow{ID: a.ID, Title: a.Title, URL: a.URL, Excerpt: a.Excerpt, Language: a.Language, SourceName: name, PublishedAt: a.PublishedAt, FirstSeenAt: a.FirstSeenAt, CategoryIDs: ids, CategoryNames: names, ContentKind: a.ContentKind, Saved: saved})
+		if !q.SavedOnly {
+			var err error
+			followIDs, followNames, err = d.followMeta(a.ID)
+			if err != nil {
+				return out, err
+			}
+		}
+		out.Items = append(out.Items, domain.ArticleRow{ModifiedAt: a.ModifiedAt, DatePrecision: a.DatePrecision, FollowIDs: followIDs, FollowNames: followNames, ID: a.ID, Title: a.Title, URL: a.URL, Excerpt: a.Excerpt, Language: a.Language, SourceName: name, PublishedAt: a.PublishedAt, FirstSeenAt: a.FirstSeenAt, CategoryIDs: ids, CategoryNames: names, ContentKind: a.ContentKind, Saved: saved})
 	}
 	if hasMore && len(rows) > 0 {
 		last := rows[len(rows)-1]

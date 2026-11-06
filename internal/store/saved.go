@@ -20,7 +20,11 @@ func (d *DB) SaveArticle(ctx context.Context, id domain.ID) error {
 	if e != nil {
 		return e
 	}
-	snapshot := domain.SavedArticle{Article: a, SourceName: name, CategoryNames: cats, SavedAt: time.Now().UTC()}
+	_, followNames, e := d.followMeta(id)
+	if e != nil {
+		return e
+	}
+	snapshot := domain.SavedArticle{FollowNames: followNames, Article: a, SourceName: name, CategoryNames: cats, SavedAt: time.Now().UTC()}
 	return d.sql.Exec("INSERT INTO saved(article_id,data,search_text) VALUES(?,?,?)", id, encode(snapshot), domain.Fold(a.Title+" "+a.Excerpt+" "+name))
 }
 func (d *DB) UnsaveArticle(ctx context.Context, id domain.ID) error {

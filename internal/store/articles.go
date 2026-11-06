@@ -22,10 +22,7 @@ func (d *DB) GetArticle(ctx context.Context, id domain.ID) (domain.Article, erro
 const databaseTime = "2006-01-02T15:04:05.000000000Z"
 
 func (d *DB) write(a domain.Article, sourceName string) error {
-	published := a.FirstSeenAt
-	if a.PublishedAt != nil {
-		published = *a.PublishedAt
-	}
+	published := domain.EffectiveTime(a)
 	return d.sql.Exec("INSERT INTO articles(id,publisher_id,url,data,seen,published,search_text) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET url=excluded.url,data=excluded.data,published=excluded.published,search_text=excluded.search_text", a.ID, a.PublisherID, a.URL, encode(a), a.FirstSeenAt.UTC().Format(databaseTime), published.UTC().Format(databaseTime), domain.Fold(a.Title+" "+a.Excerpt+" "+sourceName))
 }
 func (d *DB) Ingest(ctx context.Context, s domain.Source, r domain.FetchResult) error {
@@ -36,6 +33,7 @@ func (d *DB) Ingest(ctx context.Context, s domain.Source, r domain.FetchResult) 
 		if old, e := d.one("SELECT status FROM source_state WHERE source_id=?", s.ID); e == nil {
 			v, _ := decode[domain.SourceStatus](old)
 			status.LatestPublishedAt = v.LatestPublishedAt
+			status.LatestUpdatedAt = v.LatestUpdatedAt
 		}
 		for _, e := range r.Entries {
 			a := e.Article
@@ -88,6 +86,9 @@ func (d *DB) Ingest(ctx context.Context, s domain.Source, r domain.FetchResult) 
 			}
 			if err = d.enrich(a); err != nil {
 				return err
+			}
+			if a.ModifiedAt != nil && (status.LatestUpdatedAt == nil || a.ModifiedAt.After(*status.LatestUpdatedAt)) {
+				status.LatestUpdatedAt = a.ModifiedAt
 			}
 			if a.PublishedAt != nil && (status.LatestPublishedAt == nil || a.PublishedAt.After(*status.LatestPublishedAt)) {
 				status.LatestPublishedAt = a.PublishedAt

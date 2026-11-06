@@ -97,10 +97,22 @@ func (d *DB) ListAssignments(ctx context.Context) ([]domain.Assignment, error) {
 	return d.assignments()
 }
 func (d *DB) classify(article domain.Article) error {
+	state, err := d.classifyFollows(article)
+	if err != nil {
+		return err
+	}
+	roles, err := d.sql.Query("SELECT role,category_id FROM feature_categories")
+	if err != nil {
+		return err
+	}
+	roleByCategory := map[string]string{}
+	for _, r := range roles {
+		roleByCategory[r[1]] = r[0]
+	}
 	if e := d.sql.Exec("DELETE FROM article_categories WHERE article_id=?", article.ID); e != nil {
 		return e
 	}
-	rows, e := d.sql.Query("SELECT a.category_id,a.rule FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
+	rows, e := d.sql.Query("SELECT a.category_id,a.rule,a.source_id FROM assignments a JOIN article_sources s ON a.source_id=s.source_id JOIN sources src ON src.id=s.source_id WHERE s.article_id=? AND json_extract(src.data,'$.enabled')=1", article.ID)
 	if e != nil {
 		return e
 	}
@@ -110,6 +122,16 @@ func (d *DB) classify(article domain.Article) error {
 			return e
 		}
 		if domain.MatchArticle(rule, article) {
+			role := roleByCategory[r[0]]
+			source := state.sources[domain.ID(r[2])]
+			if role != "" && (source.FollowScope == role || state.any[role]) && !state.active[role] && !(role == "mmos" && source.Discovery) {
+				continue
+			}
+			if role == "mmos" && source.Discovery {
+				if e = d.sql.Exec("INSERT OR IGNORE INTO article_discovery(article_id) VALUES(?)", article.ID); e != nil {
+					return e
+				}
+			}
 			if e = d.sql.Exec("INSERT OR IGNORE INTO article_categories(article_id,category_id) VALUES(?,?)", article.ID, r[0]); e != nil {
 				return e
 			}
