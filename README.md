@@ -10,6 +10,8 @@ El ejecutable compilado queda en `dist/mi-noticiero`:
 ./dist/mi-noticiero
 ```
 
+La interfaz inicia siempre en modo claro, aunque GNOME use modo oscuro. El botón **Modo oscuro** permite alternar durante la sesión y cambia entre luna y sol. Los iconos de controles, secciones y deportes proceden de **Tabler Icons 3.50.0**: 22 SVG locales, sin CDN ni peticiones de red. El lanzador utiliza su glifo de noticias; licencia y procedencia en `frontend/assets/tabler/` y avisos incluidos en los SVG incrustados.
+
 Muestra lo almacenado y consulta las fuentes automáticamente al abrir, al recuperar foco después de dos minutos y cada diez minutos mientras sigue abierta. No hay botón de actualización. Cerrar la ventana termina la aplicación y sus consultas.
 
 Juegos tiene MMOs como subsección; Deportes incluye Chelsea FC, Denver Nuggets y Novak Djokovic. Haz clic en el nombre para abrir sus noticias y en la flecha para desplegar sus subsecciones. Cada lista conserva sus fuentes y filtros propios; Portada reúne las coincidencias sin duplicarlas y respeta la prioridad de la sección principal.
