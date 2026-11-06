@@ -3,6 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 function state(){const sandbox={setTimeout,clearTimeout,console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dist/app.js'),'utf8'),sandbox);return sandbox.NewsState}
+test('sourceFailureNamesTheAffectedPublisherAndExplainsRateLimits',()=>{
+ const ns=state(),sources=[{id:'check',name:'Ecuador Chequea',enabled:true},{id:'off',name:'Desactivada',enabled:false}];
+ assert.equal(ns.sourceFailuresLabel(sources,[{sourceId:'check',errorCode:'http_429'},{sourceId:'off',errorCode:'network'}]),'Ecuador Chequea: límite temporal (429)');
+ assert.equal(ns.sourceFailuresLabel(sources,[{sourceId:'check',errorCode:''}]),'');
+ assert.equal(ns.sourceFailuresLabel([...sources,{id:'bbc',name:'BBC',enabled:true}],[{sourceId:'check',errorCode:'http_429'},{sourceId:'bbc',errorCode:'network'}]),'2 fuentes con error');
+});
 test('ignoresLateArticleResponse',()=>{const ns=state();const c=new ns.Selection();const a=c.begin('a');const b=c.begin('b');assert.equal(c.apply(b,{id:'b',body:'B'}),true);assert.equal(c.apply(a,{id:'a',body:'A'}),false);assert.equal(c.current.id,'b')});
 test('anOldFailureForTheSameArticleIsNotCurrent',()=>{const c=new (state().Selection)();const old=c.begin('a');const latest=c.begin('a');assert.equal(c.isCurrent(old),false);assert.equal(c.isCurrent(latest),true)});
 test('keepsScrollAnchorWhenNewRowsAreInserted',()=>{assert.equal(state().scrollAfterInsert(400,30,150),520)});

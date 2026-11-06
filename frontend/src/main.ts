@@ -35,8 +35,10 @@ namespace NewsUI {
     const success = active.map(s => s.lastSuccessAt).filter((x): x is string => !!x).sort().at(-1);
     let label = enabled.length ? 'Buscando novedades automáticamente' : 'Sin fuentes activas';
     if (success) label = `Última consulta: ${relative(success)}`;
-    if (failures) label = `${success ? label + ' · ' : ''}${failures} ${failures === 1 ? 'fuente con error' : 'fuentes con error'}`;
+    if (failures) label = `${success ? label + ' · ' : ''}${NewsState.sourceFailuresLabel(bootstrap.sources,active)}`;
     $('sync-label').textContent = label;
+    const syncButton=$('sync-label').closest<HTMLButtonElement>('button');
+    if(syncButton)syncButton.title=active.filter(s=>s.errorCode).map(s=>`${bootstrap.sources.find(source=>source.id===s.sourceId)?.name || s.sourceId}: ${statusLabel(s.errorCode)}${s.nextAttemptAt?' · Próximo intento: '+new Date(s.nextAttemptAt).toLocaleTimeString('es-EC'):''}`).join('\n') || 'Ver estado de las fuentes';
     $('sync-indicator').classList.toggle('has-error', failures > 0);
     $('source-summary').textContent = `${enabled.length} fuentes activas · español e inglés`;
   }

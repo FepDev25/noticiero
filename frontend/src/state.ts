@@ -1,4 +1,11 @@
 namespace NewsState {
+  export function sourceFailuresLabel(sources: Pick<NewsSource,'id'|'name'|'enabled'>[], statuses: Pick<NewsStatus,'sourceId'|'errorCode'>[]): string {
+    const failures=statuses.filter(s=>s.errorCode&&sources.some(source=>source.id===s.sourceId&&source.enabled));
+    if(!failures.length)return '';
+    if(failures.length>1)return `${failures.length} fuentes con error`;
+    const failure=failures[0],source=sources.find(s=>s.id===failure.sourceId)!;
+    return `${source.name}: ${failure.errorCode==='http_429'?'límite temporal (429)':'no se pudo consultar'}`;
+  }
   export class TranslationState<T> {
     private generation = 0;
     private target = '';
