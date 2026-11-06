@@ -9,11 +9,11 @@ import (
 )
 
 func (d *DB) categories() ([]domain.Category, error) {
-	rows, e := d.sql.Query("SELECT id,name,rank FROM categories ORDER BY rank,id")
+	rows, e := d.sql.Query("SELECT c.id,c.name,c.rank,coalesce(p.parent_id,'') FROM categories c LEFT JOIN category_parents p ON p.category_id=c.id ORDER BY c.rank,c.id")
 	out := []domain.Category{}
 	for _, r := range rows {
 		n, _ := strconv.Atoi(r[2])
-		out = append(out, domain.Category{ID: domain.ID(r[0]), Name: r[1], Rank: n})
+		out = append(out, domain.Category{ID: domain.ID(r[0]), Name: r[1], Rank: n, ParentID: domain.ID(r[3])})
 	}
 	return out, e
 }
@@ -25,6 +25,9 @@ func (d *DB) ListCategories(ctx context.Context) ([]domain.Category, error) {
 func (d *DB) PutCategory(ctx context.Context, c domain.Category) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	return d.tx(ctx, func() error { return d.putCategory(c) })
+}
+func (d *DB) putCategory(c domain.Category) error {
 	c.Name = strings.TrimSpace(c.Name)
 	if c.Name == "" || len(c.Name) > 100 {
 		return errors.New("nombre de categoría inválido")
@@ -38,7 +41,33 @@ func (d *DB) PutCategory(ctx context.Context, c domain.Category) error {
 			return errors.New("ya existe una categoría con ese nombre")
 		}
 	}
-	return d.sql.Exec("INSERT INTO categories(id,name,rank) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,rank=excluded.rank", c.ID, c.Name, c.Rank)
+	if c.ParentID != "" {
+		if c.ID == c.ParentID {
+			return errors.New("una categoría no puede ser su propia sección principal")
+		}
+		found := false
+		for _, other := range all {
+			if other.ID == c.ParentID {
+				found = true
+				if other.ParentID != "" {
+					return errors.New("elige una categoría principal, no otra subsección")
+				}
+			}
+			if other.ParentID == c.ID {
+				return errors.New("una categoría con subsecciones debe mantenerse en el nivel principal")
+			}
+		}
+		if !found {
+			return errors.New("categoría principal no encontrada")
+		}
+	}
+	if e := d.sql.Exec("INSERT INTO categories(id,name,rank) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,rank=excluded.rank", c.ID, c.Name, c.Rank); e != nil {
+		return e
+	}
+	if c.ParentID == "" {
+		return d.sql.Exec("DELETE FROM category_parents WHERE category_id=?", c.ID)
+	}
+	return d.sql.Exec("INSERT INTO category_parents(category_id,parent_id) VALUES(?,?) ON CONFLICT(category_id) DO UPDATE SET parent_id=excluded.parent_id", c.ID, c.ParentID)
 }
 func (d *DB) DeleteCategory(ctx context.Context, id domain.ID) error {
 	d.mu.Lock()

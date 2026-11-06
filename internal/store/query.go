@@ -54,7 +54,7 @@ func (d *DB) ListArticles(ctx context.Context, q domain.ListQuery) (domain.Artic
 	} else {
 		rank := "0"
 		if q.CategoryID == "" {
-			rank = "(SELECT min(c.rank) FROM article_categories ac JOIN categories c ON c.id=ac.category_id WHERE ac.article_id=a.id)"
+			rank = "(SELECT min(coalesce(p.rank,c.rank)) FROM article_categories ac JOIN categories c ON c.id=ac.category_id LEFT JOIN category_parents cp ON cp.category_id=c.id LEFT JOIN categories p ON p.id=cp.parent_id WHERE ac.article_id=a.id)"
 		}
 		inner = "SELECT a.data,a.id,a.published AS stamp," + rank + " AS rank FROM articles a WHERE EXISTS(SELECT 1 FROM article_categories ac WHERE ac.article_id=a.id)"
 		if q.CategoryID != "" {

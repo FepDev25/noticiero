@@ -10,9 +10,10 @@ type ID string
 type SourceKind string
 type ContentKind string
 type Category struct {
-	ID   ID     `json:"id"`
-	Name string `json:"name"`
-	Rank int    `json:"rank"`
+	ParentID ID     `json:"parentId,omitempty"`
+	ID       ID     `json:"id"`
+	Name     string `json:"name"`
+	Rank     int    `json:"rank"`
 }
 type Rule struct {
 	Terms         []string `json:"terms"`
